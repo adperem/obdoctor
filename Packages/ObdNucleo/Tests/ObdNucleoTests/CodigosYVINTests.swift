@@ -16,6 +16,14 @@ struct CodigosYVINTests {
         #expect(CodigoAveria(alto, bajo)?.texto == esperado)
     }
 
+    @Test(arguments: ["P0420", "C0123", "B0123", "U0100", "P3510", "P2ABC", "U3FFF"])
+    func losBytesDeUnCodigoVuelvenAlMismoCodigo(texto: String) throws {
+        let codigo = try #require(CodigoAveria(texto: texto))
+        let bytes = codigo.bytes
+        #expect(bytes.count == 2)
+        #expect(CodigoAveria(bytes[0], bytes[1]) == codigo)
+    }
+
     @Test func ceroEsRellenoYNoUnCodigo() {
         #expect(CodigoAveria(0x00, 0x00) == nil)
     }

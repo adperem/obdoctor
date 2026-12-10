@@ -1,9 +1,10 @@
 /// Conversión entre texto hexadecimal y bytes, sin Foundation y sin aceptar nada que no sea hexadecimal.
-enum Hex {
+/// Visible para el simulador del mismo paquete, no para la app.
+package enum Hex {
     private static let digitos: [Character] = Array("0123456789ABCDEF")
 
     /// Bytes de un texto hexadecimal sin espacios. Nil si la longitud es impar o hay un carácter no hexadecimal.
-    static func bytes(_ texto: String) -> [UInt8]? {
+    package static func bytes(_ texto: String) -> [UInt8]? {
         let caracteres = Array(texto.utf8)
         guard caracteres.count % 2 == 0 else { return nil }
         var resultado: [UInt8] = []
@@ -18,12 +19,12 @@ enum Hex {
     }
 
     /// Dos dígitos hexadecimales en mayúsculas.
-    static func texto(_ byte: UInt8) -> String {
+    package static func texto(_ byte: UInt8) -> String {
         String([digitos[Int(byte >> 4)], digitos[Int(byte & 0x0F)]])
     }
 
     /// Un dígito hexadecimal en mayúsculas para un valor de 0 a 15.
-    static func digito(_ valor: UInt8) -> String {
+    package static func digito(_ valor: UInt8) -> String {
         String(digitos[Int(valor & 0x0F)])
     }
 

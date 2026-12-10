@@ -20,6 +20,17 @@ public struct CodigoAveria: Hashable, Comparable, Sendable, CustomStringConverti
         self.texto = String(caracteres)
     }
 
+    /// Los dos bytes con los que viaja el código: el inverso de `init?(_:_:)`.
+    public var bytes: [UInt8] {
+        let caracteres = Array(texto)
+        let sistemas: [Character] = ["P", "C", "B", "U"]
+        let sistema = UInt8(sistemas.firstIndex(of: caracteres[0]) ?? 0)
+        let tipo = UInt8(String(caracteres[1])) ?? 0
+        let tercero = UInt8(String(caracteres[2]), radix: 16) ?? 0
+        let bajo = UInt8(String(caracteres[3...4]), radix: 16) ?? 0
+        return [(sistema << 6) | (tipo << 4) | tercero, bajo]
+    }
+
     public var description: String { texto }
 
     public static func < (izquierda: CodigoAveria, derecha: CodigoAveria) -> Bool {

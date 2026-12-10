@@ -25,6 +25,8 @@ settings:
 packages:
   ObdNucleo:
     path: Packages/ObdNucleo
+  ObdTransporte:
+    path: Packages/ObdTransporte
 
 targets:
   Obdoctor:
@@ -37,6 +39,7 @@ targets:
           - "Resources/Obdoctor.entitlements"
     dependencies:
       - package: ObdNucleo
+      - package: ObdTransporte
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adperem.obdoctor

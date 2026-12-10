@@ -150,7 +150,7 @@ struct EscanerTests {
         let escaner = crearEscaner(canal)
         _ = try await escaner.conectar()
         // El cambio contesta "servicio no admitido" (7F 0A 11) a los permanentes.
-        await canal.programar(.respuesta("7E8 03 4A 01 04 20\r7E9 03 7F 0A 11\r\r>"), para: "0A")
+        await canal.programar(.respuesta("7E8 04 4A 01 04 20\r7E9 03 7F 0A 11\r\r>"), para: "0A")
         let resultado = try await escaner.escanear()
         #expect(resultado.permanentes?.map(\.ecu) == ["7E8"])
     }

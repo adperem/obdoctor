@@ -32,7 +32,7 @@ struct FormatoSimuladorTests {
         _ = simulador.procesar("ATE0\r")
         _ = simulador.procesar("ATH1\r")
         _ = simulador.procesar("ATS0\r")
-        let esperado = "SEARCHING...\r7E81014490201565353\r7E8215A5A5A35465A44\r7E822454D303030303031\r\r>"
+        let esperado = "SEARCHING...\r7E81014490201565353\r7E8215A5A5A35465A44\r7E822454D3030303031\r\r>"
         #expect(simulador.procesar("0902\r") == esperado)
     }
 

@@ -25,7 +25,7 @@ struct ListaBlancaTests {
         (.informacionVehiculo(pid: 0x02), "0902"),
     ])
     func losComandosDeLecturaSalenTalCual(comando: Comando, esperado: String) throws {
-        #expect(try ListaBlanca.textoParaEnviar(comando, ahora: ahora) == esperado)
+        #expect(try ListaBlanca.autorizar(comando, ahora: ahora).texto == esperado)
         #expect(ListaBlanca.permite(esperado))
     }
 
@@ -55,28 +55,28 @@ struct ListaBlancaTests {
 
     @Test func borrarConConfirmacionRecienteSale() throws {
         let confirmacion = ConfirmacionBorrado(momento: ahora, codigosMostrados: [p0420])
-        let texto = try ListaBlanca.textoParaEnviar(.borrarCodigos(confirmacion), ahora: ahora.addingTimeInterval(10))
+        let texto = try ListaBlanca.autorizar(.borrarCodigos(confirmacion), ahora: ahora.addingTimeInterval(10)).texto
         #expect(texto == "04")
     }
 
     @Test func borrarConConfirmacionCaducadaNoSale() {
         let confirmacion = ConfirmacionBorrado(momento: ahora, codigosMostrados: [p0420])
         #expect(throws: ErrorListaBlanca.confirmacionCaducada) {
-            try ListaBlanca.textoParaEnviar(.borrarCodigos(confirmacion), ahora: ahora.addingTimeInterval(61))
+            try ListaBlanca.autorizar(.borrarCodigos(confirmacion), ahora: ahora.addingTimeInterval(61))
         }
     }
 
     @Test func borrarConConfirmacionDelFuturoNoSale() {
         let confirmacion = ConfirmacionBorrado(momento: ahora, codigosMostrados: [p0420])
         #expect(throws: ErrorListaBlanca.confirmacionCaducada) {
-            try ListaBlanca.textoParaEnviar(.borrarCodigos(confirmacion), ahora: ahora.addingTimeInterval(-1))
+            try ListaBlanca.autorizar(.borrarCodigos(confirmacion), ahora: ahora.addingTimeInterval(-1))
         }
     }
 
     @Test func borrarSinCodigosNoSale() {
         let confirmacion = ConfirmacionBorrado(momento: ahora, codigosMostrados: [])
         #expect(throws: ErrorListaBlanca.sinCodigosQueBorrar) {
-            try ListaBlanca.textoParaEnviar(.borrarCodigos(confirmacion), ahora: ahora)
+            try ListaBlanca.autorizar(.borrarCodigos(confirmacion), ahora: ahora)
         }
     }
 }

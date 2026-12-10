@@ -1,0 +1,218 @@
+import Foundation
+import ObdNucleo
+import SimuladorELM
+import Testing
+
+@Suite("Escáner sobre el canal simulado")
+struct EscanerTests {
+    static let ahora = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func crearEscaner(_ canal: CanalSimulado) -> Escaner {
+        Escaner(canal: canal, reloj: { EscanerTests.ahora })
+    }
+
+    // MARK: - Conexión
+
+    @Test func conectaYDetectaElProtocolo() async throws {
+        let escaner = crearEscaner(CanalSimulado(coche: .gasolinaConP0420))
+        let informacion = try await escaner.conectar()
+        #expect(informacion.version == "ELM327 v1.5")
+        #expect(informacion.protocolo == .can11bits500k)
+        #expect(informacion.tensionBateria == 12.6)
+    }
+
+    @Test func sinContacto() async {
+        var coche = CocheSimulado.gasolinaConP0420
+        coche.contactoPuesto = false
+        let escaner = crearEscaner(CanalSimulado(coche: coche))
+        await #expect(throws: ErrorEscaner.sinContacto) {
+            try await escaner.conectar()
+        }
+    }
+
+    @Test func adaptadorQueNoResponde() async {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        await canal.programar(.tiempoAgotado, para: "ATZ")
+        let escaner = crearEscaner(canal)
+        await #expect(throws: ErrorEscaner.adaptadorNoResponde) {
+            try await escaner.conectar()
+        }
+    }
+
+    @Test func clonQueNoEntiendeLasCabeceras() async {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        await canal.programar(.respuesta("?\r\r>"), para: "ATH1")
+        let escaner = crearEscaner(canal)
+        await #expect(throws: ErrorEscaner.adaptadorNoCompatible) {
+            try await escaner.conectar()
+        }
+    }
+
+    @Test func clonQueNoEntiendeLosEspaciosSigueSirviendo() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        await canal.programar(.respuesta("?\r\r>"), para: "ATS1")
+        await canal.programar(.respuesta("?\r\r>"), para: "ATL0")
+        let escaner = crearEscaner(canal)
+        let informacion = try await escaner.conectar()
+        #expect(informacion.protocolo == .can11bits500k)
+    }
+
+    @Test func escanearSinConectar() async {
+        let escaner = crearEscaner(CanalSimulado(coche: .gasolinaConP0420))
+        await #expect(throws: ErrorEscaner.sinConectar) {
+            try await escaner.escanear()
+        }
+    }
+
+    @Test func cancelado() async {
+        let escaner = crearEscaner(CanalSimulado(coche: .gasolinaConP0420))
+        let resultado = await Task { () async -> Result<InformacionAdaptador, ErrorEscaner> in
+            withUnsafeCurrentTask { $0?.cancel() }
+            do {
+                return .success(try await escaner.conectar())
+            } catch {
+                return .failure(error)
+            }
+        }.value
+        #expect(resultado == .failure(.cancelado))
+    }
+
+    // MARK: - Escaneo
+
+    @Test func gasolinaConTestigo() async throws {
+        let escaner = crearEscaner(CanalSimulado(coche: .gasolinaConP0420))
+        _ = try await escaner.conectar()
+        let resultado = try await escaner.escanear()
+
+        #expect(resultado.estado?.testigoEncendido == true)
+        #expect(resultado.estado?.numeroCodigos == 1)
+        #expect(resultado.almacenados.map(\.ecu) == ["7E8", "7E9"])
+        #expect(resultado.almacenados[0].codigos.map(\.texto) == ["P0420"])
+        #expect(resultado.pendientes.allSatisfy { $0.codigos.isEmpty })
+        #expect(resultado.permanentes?.first?.codigos.map(\.texto) == ["P0420"])
+        #expect(resultado.vin?.valor == "VSSZZZ5FZDEM00001")
+        #expect(resultado.kilometrosDesdeBorrado == 4660)
+        #expect(resultado.minutosDesdeBorrado == 4660)
+        #expect(resultado.kilometrosConTestigo == 42)
+        #expect(resultado.minutosConTestigo == 60)
+        #expect(resultado.tensionModulo == 14.22)
+        #expect(resultado.odometro == nil)
+        #expect(resultado.pidsAdmitidos.isSuperset(of: [0x01, 0x0C, 0x31, 0x4E]))
+    }
+
+    @Test func dieselConFAP() async throws {
+        let escaner = crearEscaner(CanalSimulado(coche: .dieselConFAP))
+        _ = try await escaner.conectar()
+        let resultado = try await escaner.escanear()
+        #expect(resultado.estado?.encendido == .compresion)
+        #expect(resultado.estado?.pendientes == [.filtroParticulas])
+        #expect(resultado.almacenados[0].codigos.map(\.texto) == ["P2002"])
+        #expect(resultado.pendientes[0].codigos.map(\.texto) == ["P2463"])
+        #expect(resultado.vin?.valor == "VF1RFB00DEM000002")
+    }
+
+    @Test func clasicoSinCodigosPermanentes() async throws {
+        let escaner = crearEscaner(CanalSimulado(coche: .clasicoISO9141))
+        let informacion = try await escaner.conectar()
+        #expect(informacion.protocolo == .iso9141)
+        let resultado = try await escaner.escanear()
+        #expect(resultado.almacenados[0].codigos.map(\.texto) == ["P0171"])
+        #expect(resultado.permanentes == nil)
+        #expect(resultado.kilometrosDesdeBorrado == nil)
+        #expect(resultado.kilometrosConTestigo == 100)
+        #expect(resultado.vin?.valor == "VF7DEM00000000003")
+    }
+
+    @Test func reintentaTrasUnBufferLleno() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        await canal.programar(.respuesta("BUFFER FULL\r\r>"), para: "03")
+        let resultado = try await escaner.escanear()
+        #expect(resultado.almacenados[0].codigos.map(\.texto) == ["P0420"])
+    }
+
+    @Test func seRindeSiElBusSigueFallando() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        for _ in 0..<3 {
+            await canal.programar(.respuesta("CAN ERROR\r\r>"), para: "03")
+        }
+        await #expect(throws: ErrorEscaner.comunicacion) {
+            try await escaner.escanear()
+        }
+    }
+
+    @Test func desconexionDuranteElEscaneo() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        await canal.programar(.desconexion, para: "0902")
+        await #expect(throws: ErrorEscaner.desconectado) {
+            try await escaner.escanear()
+        }
+    }
+
+    @Test func unEscaneoSoloEnviaComandosDeLaListaBlanca() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        _ = try await escaner.escanear()
+        let recibidos = await canal.comandosRecibidos
+        #expect(!recibidos.isEmpty)
+        #expect(recibidos.allSatisfy { ListaBlanca.permite($0) })
+    }
+
+    // MARK: - Borrado
+
+    @Test func borrarConConfirmacionYVolverAEscanear() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let antes = try await escaner.escanear()
+        let confirmacion = ConfirmacionBorrado(
+            momento: EscanerTests.ahora.addingTimeInterval(-5),
+            codigosMostrados: antes.almacenados.flatMap(\.codigos)
+        )
+        try await escaner.borrarCodigos(confirmacion)
+
+        let despues = try await escaner.escanear()
+        #expect(despues.almacenados.allSatisfy { $0.codigos.isEmpty })
+        #expect(despues.estado?.testigoEncendido == false)
+        #expect(despues.kilometrosDesdeBorrado == 0)
+        #expect(despues.estado?.pendientes.isEmpty == false)
+        #expect(despues.permanentes?.first?.codigos.map(\.texto) == ["P0420"])
+        let recibidos = await canal.comandosRecibidos
+        #expect(recibidos.filter { $0 == "04" }.count == 1)
+    }
+
+    @Test func borrarConConfirmacionCaducadaNoLlegaAlCoche() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let confirmacion = ConfirmacionBorrado(
+            momento: EscanerTests.ahora.addingTimeInterval(-120),
+            codigosMostrados: [try #require(CodigoAveria(texto: "P0420"))]
+        )
+        await #expect(throws: ErrorEscaner.listaBlanca(.confirmacionCaducada)) {
+            try await escaner.borrarCodigos(confirmacion)
+        }
+        let recibidos = await canal.comandosRecibidos
+        #expect(!recibidos.contains("04"))
+    }
+
+    @Test func borrarSinRespuestaDelCoche() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        await canal.programar(.respuesta("NO DATA\r\r>"), para: "04")
+        let confirmacion = ConfirmacionBorrado(
+            momento: EscanerTests.ahora,
+            codigosMostrados: [try #require(CodigoAveria(texto: "P0420"))]
+        )
+        await #expect(throws: ErrorEscaner.borradoSinRespuesta) {
+            try await escaner.borrarCodigos(confirmacion)
+        }
+    }
+}

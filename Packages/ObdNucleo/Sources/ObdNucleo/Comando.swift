@@ -1,7 +1,7 @@
 import Foundation
 
-/// Todo lo que la app puede pedir al adaptador. No hay forma de enviar un texto libre: el transporte solo
-/// acepta lo que devuelve `ListaBlanca.textoParaEnviar` (ADR-0020, solo lectura).
+/// Todo lo que la app puede pedir al adaptador. No hay forma de enviar un texto libre: el canal solo
+/// acepta un `ComandoAutorizado`, que devuelve `ListaBlanca.autorizar` (ADR-0020, solo lectura).
 public enum Comando: Sendable, Equatable {
     /// ATZ: reinicia el adaptador y devuelve su versión.
     case reiniciar
@@ -80,25 +80,36 @@ public enum ErrorListaBlanca: Error, Equatable, Sendable {
     case comandoNoPermitido
 }
 
+/// Comando que ya ha pasado por la lista blanca. Solo lo crea `ListaBlanca.autorizar`: un transporte
+/// de fuera del paquete no puede fabricar uno con un texto cualquiera.
+public struct ComandoAutorizado: Sendable, Equatable {
+    /// Texto ELM327 sin el retorno de carro, que añade el canal.
+    public let texto: String
+
+    init(texto: String) {
+        self.texto = texto
+    }
+}
+
 /// Única puerta de salida hacia el coche (ADR-0020).
 public enum ListaBlanca {
     public static let vigenciaConfirmacion: TimeInterval = 60
 
     private static let comandosAT: Set<String> = ["ATZ", "ATE0", "ATL0", "ATS1", "ATH1", "ATSP0", "ATDPN", "ATI", "ATRV"]
 
-    /// Texto que el transporte puede enviar, sin el retorno de carro.
-    public static func textoParaEnviar(_ comando: Comando, ahora: Date) throws(ErrorListaBlanca) -> String {
+    /// Autoriza un comando para enviarlo al adaptador.
+    public static func autorizar(_ comando: Comando, ahora: Date) throws(ErrorListaBlanca) -> ComandoAutorizado {
         if case .borrarCodigos(let confirmacion) = comando {
             guard !confirmacion.codigosMostrados.isEmpty else { throw ErrorListaBlanca.sinCodigosQueBorrar }
             let transcurrido = ahora.timeIntervalSince(confirmacion.momento)
             guard transcurrido >= 0, transcurrido <= vigenciaConfirmacion else {
                 throw ErrorListaBlanca.confirmacionCaducada
             }
-            return comando.texto
+            return ComandoAutorizado(texto: comando.texto)
         }
         let texto = comando.texto
         guard permite(texto) else { throw ErrorListaBlanca.comandoNoPermitido }
-        return texto
+        return ComandoAutorizado(texto: texto)
     }
 
     /// Comprueba un texto suelto. Nunca permite el servicio 04: un texto no lleva confirmación.

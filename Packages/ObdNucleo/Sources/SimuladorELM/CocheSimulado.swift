@@ -46,6 +46,8 @@ public struct CocheSimulado: Sendable, Equatable {
     public var version: String
     /// Rellena las tramas CAN hasta 8 bytes, como hacen muchas centralitas.
     public var rellenoCAN: Bool
+    /// El servicio 0A (códigos permanentes) llegó hacia 2010; antes da NO DATA.
+    public var admitePermanentes: Bool
 
     public init(
         protocolo: Protocolo,
@@ -53,7 +55,8 @@ public struct CocheSimulado: Sendable, Equatable {
         tensionBateria: Double = 12.6,
         contactoPuesto: Bool = true,
         version: String = "ELM327 v1.5",
-        rellenoCAN: Bool = false
+        rellenoCAN: Bool = false,
+        admitePermanentes: Bool = true
     ) {
         self.protocolo = protocolo
         self.centralitas = centralitas
@@ -61,6 +64,7 @@ public struct CocheSimulado: Sendable, Equatable {
         self.contactoPuesto = contactoPuesto
         self.version = version
         self.rellenoCAN = rellenoCAN
+        self.admitePermanentes = admitePermanentes
     }
 }
 
@@ -142,6 +146,7 @@ public extension CocheSimulado {
             ),
         ],
         tensionBateria: 12.1,
-        version: "ELM327 v2.1"
+        version: "ELM327 v2.1",
+        admitePermanentes: false
     )
 }

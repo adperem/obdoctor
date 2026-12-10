@@ -127,7 +127,7 @@ public struct SimuladorELM327: Sendable {
                 }
             }
         case 0x03, 0x07, 0x0A:
-            guard parametros.isEmpty else { return [] }
+            guard parametros.isEmpty, servicio != 0x0A || coche.admitePermanentes else { return [] }
             for centralita in coche.centralitas {
                 let codigos = switch servicio {
                 case 0x03: centralita.codigosAlmacenados

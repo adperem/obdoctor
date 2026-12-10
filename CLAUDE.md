@@ -21,7 +21,7 @@ Los ADR completos están en el vault (`proyectos/obdoctor/decisiones/`, desde la
 - **IA**: Foundation Models en el iPhone, apoyada en las fichas (ADR-0021).
 - **Base de códigos**: datos de OBDex (CC0-1.0) importados de un commit fijo, con fichas propias en español (ADR-0024).
 - **Paquetes SwiftPM**, con la lógica probada con `swift test` sin simulador:
-  - `ObdNucleo`: protocolo ELM327, PID según SAE J1979, códigos de avería y lista blanca de comandos.
+  - `ObdNucleo`: protocolo ELM327, PID según SAE J1979, códigos de avería, lista blanca de comandos y `Escaner`, que habla con el adaptador a través del protocolo `CanalELM`. El canal solo acepta un `ComandoAutorizado`, que solo crea `ListaBlanca.autorizar`. El mismo paquete trae `SimuladorELM`: un ELM327 con coches de prueba y `CanalSimulado`, para los tests y el coche de demostración.
   - `ObdTransporte`: Bluetooth LE, Wi-Fi y Demo, con un perfil por adaptador.
   - `Conocimiento`: fichas de códigos y reglas de inspección por país, en JSON versionado.
   - `Informes`: PDF.

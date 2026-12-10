@@ -33,13 +33,13 @@ struct Banco {
     }
 
     mutating func at(_ comando: Comando) throws -> String {
-        let texto = try ListaBlanca.textoParaEnviar(comando, ahora: ahora)
+        let texto = try ListaBlanca.autorizar(comando, ahora: ahora).texto
         let bruto = simulador.procesar(texto + "\r")
         return try RespuestaELM.textoAT(bruto, comandoEnviado: texto)
     }
 
     mutating func lineas(_ comando: Comando) throws -> [String] {
-        let texto = try ListaBlanca.textoParaEnviar(comando, ahora: ahora)
+        let texto = try ListaBlanca.autorizar(comando, ahora: ahora).texto
         let bruto = simulador.procesar(texto + "\r")
         return try RespuestaELM.lineasDeDatos(bruto, comandoEnviado: texto)
     }

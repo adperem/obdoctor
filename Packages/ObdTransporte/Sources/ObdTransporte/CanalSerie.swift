@@ -5,6 +5,13 @@ import ObdNucleo
 /// transporte se desconecta, termina ese flujo.
 public protocol EnlaceSerie: Sendable {
     func escribir(_ bytes: [UInt8]) async throws(ErrorCanal)
+    /// Libera el transporte (cierra el socket). Por defecto no hace nada: en Bluetooth LE la conexión la
+    /// cierra `CentralBLE.desconectar()`.
+    func cerrar() async
+}
+
+extension EnlaceSerie {
+    public func cerrar() async {}
 }
 
 /// Canal hacia un ELM327 real sobre cualquier enlace serie.
@@ -55,14 +62,16 @@ public actor CanalSerie: CanalELM {
         return try await esperarRespuesta(tiempoMaximo).get()
     }
 
-    /// Cierra el canal a petición de la app (el usuario desconecta).
-    public func cerrar() {
+    /// Cierra el canal y el transporte: el usuario desconecta o la app pasa a segundo plano por Wi-Fi.
+    /// También se llama solo cuando el transporte termina el flujo de entrada.
+    public func cerrar() async {
         guard !cerrado else { return }
         cerrado = true
         escucha?.cancel()
         if let espera {
             resolver(espera.id, con: .failure(.desconectado))
         }
+        await enlace.cerrar()
     }
 
     // MARK: - Entrada

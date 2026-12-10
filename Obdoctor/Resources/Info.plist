@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Obdoctor usa Bluetooth para conectar con tu adaptador OBD-II y leer los datos de tu coche.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Obdoctor se conecta por Wi-Fi a tu adaptador OBD-II, dentro del coche. No accede a nada más de tu red.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

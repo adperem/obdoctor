@@ -66,15 +66,16 @@ struct EscanerTests {
 
     @Test func cancelado() async {
         let escaner = crearEscaner(CanalSimulado(coche: .gasolinaConP0420))
-        let resultado = await Task { () async -> Result<InformacionAdaptador, ErrorEscaner> in
+        let fallo = await Task { () async -> ErrorEscaner? in
             withUnsafeCurrentTask { $0?.cancel() }
-            do {
-                return .success(try await escaner.conectar())
+            do throws(ErrorEscaner) {
+                _ = try await escaner.conectar()
+                return nil
             } catch {
-                return .failure(error)
+                return error
             }
         }.value
-        #expect(resultado == .failure(.cancelado))
+        #expect(fallo == .cancelado)
     }
 
     // MARK: - Escaneo

@@ -27,6 +27,8 @@ packages:
     path: Packages/ObdNucleo
   ObdTransporte:
     path: Packages/ObdTransporte
+  Conocimiento:
+    path: Packages/Conocimiento
 
 targets:
   Obdoctor:
@@ -43,6 +45,7 @@ targets:
       - package: ObdNucleo
         product: SimuladorELM
       - package: ObdTransporte
+      - package: Conocimiento
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adperem.obdoctor

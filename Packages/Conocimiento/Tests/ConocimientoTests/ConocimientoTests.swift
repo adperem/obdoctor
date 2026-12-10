@@ -1,0 +1,140 @@
+import Conocimiento
+import Foundation
+import ObdNucleo
+import Testing
+
+@Suite("Datos incluidos en la app")
+struct DatosIncluidosTests {
+    let base: BaseConocimiento
+
+    init() throws {
+        base = try BaseConocimiento.cargar()
+    }
+
+    @Test func cargaOBDexDelCommitFijado() {
+        #expect(base.numeroCodigos == 9533)
+        #expect(base.origen.commit == "9ba1ffa095f3140d9e21b985b322ddea3134bb60")
+        #expect(base.origen.licencia == "CC0-1.0")
+        #expect(base.origen.atribucion == "Datos de códigos OBD-II: obdex (CC0-1.0)")
+    }
+
+    @Test func losCodigosDeLosCochesDeDemostracionTienenFicha() throws {
+        for texto in ["P0420", "P2002", "P2463", "P0171"] {
+            let codigo = try #require(CodigoAveria(texto: texto))
+            let explicacion = base.explicacion(de: codigo)
+            #expect(explicacion.ficha != nil, "\(texto) sin ficha")
+            #expect(explicacion.obdex != nil)
+            #expect(explicacion.sistema == .motor)
+        }
+    }
+
+    @Test func ningunaFichaSinRevisarDaVeredicto() {
+        #expect(base.numeroFichas > 0)
+        for texto in ["P0016", "P0101", "P0128", "P0420", "P0442", "P2463"] {
+            let explicacion = base.explicacion(de: texto)
+            if explicacion.nivel != .revisada {
+                #expect(explicacion.veredicto == nil, "\(texto) da veredicto sin revisar")
+            }
+        }
+        #expect(base.numeroFichasRevisadas == 0, "hay fichas revisadas: actualiza este test con quién las revisó")
+    }
+
+    @Test func unCodigoGenericoSinFichaEsBasico() {
+        let explicacion = base.explicacion(de: "P0102")
+        #expect(explicacion.nivel == .basica)
+        #expect(explicacion.obdex?.tituloIngles.isEmpty == false)
+        #expect(explicacion.ficha == nil)
+        #expect(explicacion.veredicto == nil)
+    }
+
+    @Test func unCodigoDeFabricanteEsDesconocido() {
+        let explicacion = base.explicacion(de: "P1234")
+        #expect(explicacion.nivel == .desconocida)
+        #expect(explicacion.veredicto == nil)
+        #expect(explicacion.sistema == .motor)
+    }
+
+    @Test func daIgualMayusculasQueMinusculas() {
+        #expect(base.explicacion(de: "p0420") == base.explicacion(de: "P0420"))
+    }
+
+    @Test func clasificaPorSistema() {
+        #expect(base.explicacion(de: "C0035").sistema == .chasis)
+        #expect(base.explicacion(de: "B0001").sistema == .carroceria)
+        #expect(base.explicacion(de: "U0100").sistema == .red)
+    }
+}
+
+@Suite("Revisión de las fichas")
+struct RevisionFichasTests {
+    static let commit = "9ba1ffa095f3140d9e21b985b322ddea3134bb60"
+
+    static func obdex(huella: String = "463ee1096e5a1f67") -> Data {
+        Data("""
+        {"origen":{"proyecto":"OBDex","repositorio":"r","commit":"\(commit)","licencia":"CC0-1.0","atribucion":"a"},
+         "codigos":[{"codigo":"P0420","categoria":"powertrain","titulo_en":"Catalyst","huella":"\(huella)"}]}
+        """.utf8)
+    }
+
+    static func fichas(revision: String, huella: String = "463ee1096e5a1f67", conduccion: String = "puedes_seguir") -> Data {
+        Data("""
+        {"version":1,"fichas":[{"codigo":"P0420","titulo":"t","resumen":"r","gravedad":"baja","conduccion":"\(conduccion)",
+          "causas":["c"],"que_revisar":["q"],"para_el_taller":"p","revision":\(revision),
+          "origen":{"commit":"\(commit)","huella":"\(huella)"}}]}
+        """.utf8)
+    }
+
+    @Test func revisadaYConElOrigenIntactoDaVeredicto() throws {
+        let base = try BaseConocimiento(
+            datosOBDex: Self.obdex(),
+            datosFichas: Self.fichas(revision: #"{"por":"Adrian","fecha":"2026-12-10"}"#)
+        )
+        let explicacion = base.explicacion(de: "P0420")
+        #expect(explicacion.nivel == .revisada)
+        #expect(explicacion.veredicto == Veredicto(gravedad: .baja, conduccion: .puedesSeguir))
+    }
+
+    @Test func sinRevisionNoHayVeredicto() throws {
+        let base = try BaseConocimiento(datosOBDex: Self.obdex(), datosFichas: Self.fichas(revision: "null"))
+        #expect(base.explicacion(de: "P0420").nivel == .borrador)
+        #expect(base.explicacion(de: "P0420").veredicto == nil)
+    }
+
+    @Test(arguments: [
+        #"{"por":"","fecha":"2026-12-10"}"#,
+        #"{"por":"  ","fecha":"2026-12-10"}"#,
+        #"{"por":"Adrian","fecha":"ayer"}"#,
+    ])
+    func unaRevisionIncompletaNoCuenta(revision: String) throws {
+        let base = try BaseConocimiento(datosOBDex: Self.obdex(), datosFichas: Self.fichas(revision: revision))
+        #expect(base.explicacion(de: "P0420").veredicto == nil)
+    }
+
+    @Test func siCambiaElTextoDeOrigenLaRevisionDejaDeValer() throws {
+        let base = try BaseConocimiento(
+            datosOBDex: Self.obdex(huella: "0000000000000000"),
+            datosFichas: Self.fichas(revision: #"{"por":"Adrian","fecha":"2026-12-10"}"#)
+        )
+        #expect(base.explicacion(de: "P0420").nivel == .borrador)
+        #expect(base.explicacion(de: "P0420").veredicto == nil)
+    }
+
+    @Test func rechazaDatosMalFormados() {
+        #expect(throws: ErrorConocimiento.self) {
+            try BaseConocimiento(datosOBDex: Data("{}".utf8), datosFichas: Self.fichas(revision: "null"))
+        }
+        #expect(throws: ErrorConocimiento.self) {
+            try BaseConocimiento(datosOBDex: Self.obdex(), datosFichas: Self.fichas(revision: "null", conduccion: "a_tope"))
+        }
+    }
+
+    @Test func rechazaCodigosNoValidos() {
+        let malo = Data("""
+        {"origen":{"proyecto":"OBDex","repositorio":"r","commit":"c","licencia":"CC0-1.0","atribucion":"a"},
+         "codigos":[{"codigo":"X9999","categoria":"powertrain","titulo_en":"t","huella":"h"}]}
+        """.utf8)
+        #expect(throws: ErrorConocimiento.self) {
+            try BaseConocimiento(datosOBDex: malo, datosFichas: Self.fichas(revision: "null"))
+        }
+    }
+}

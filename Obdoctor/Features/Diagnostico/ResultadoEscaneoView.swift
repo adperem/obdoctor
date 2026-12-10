@@ -1,3 +1,4 @@
+import Conocimiento
 import ObdNucleo
 import SwiftUI
 
@@ -120,6 +121,7 @@ struct ResultadoEscaneoView: View {
 }
 
 private struct SeccionCodigos: View {
+    @Environment(\.conocimiento) private var conocimiento
     let titulo: LocalizedStringKey
     let explicacion: LocalizedStringKey
     let vacio: LocalizedStringKey
@@ -134,14 +136,25 @@ private struct SeccionCodigos: View {
             }
             ForEach(conCodigos, id: \.ecu) { grupo in
                 ForEach(grupo.codigos, id: \.self) { codigo in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: codigo.texto)
-                            .font(.headline.monospaced())
-                        Text("Centralita \(grupo.ecu)")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                    NavigationLink {
+                        FichaView(codigo: codigo.texto)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: codigo.texto)
+                                .font(.headline.monospaced())
+                            if let explicacion = conocimiento?.explicacion(de: codigo) {
+                                TituloExplicacion(explicacion: explicacion)
+                                if let veredicto = explicacion.veredicto {
+                                    EtiquetaGravedad(gravedad: veredicto.gravedad)
+                                        .font(.subheadline)
+                                }
+                            }
+                            Text("Centralita \(grupo.ecu)")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         } header: {
@@ -150,7 +163,7 @@ private struct SeccionCodigos: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(explicacion)
                 if !conCodigos.isEmpty {
-                    Text("Pronto verás aquí qué significa cada código y si puedes seguir conduciendo.")
+                    Text("Toca un código para ver qué significa y qué hacer.")
                 }
             }
         }

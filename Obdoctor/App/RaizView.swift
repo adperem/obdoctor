@@ -16,6 +16,15 @@ struct RaizView: View {
                         }
                     }
                 }
+                Section {
+                    NavigationLink {
+                        BuscadorCodigoView()
+                    } label: {
+                        Label("Buscar un código", systemImage: "magnifyingglass")
+                    }
+                } footer: {
+                    Text("Si te han dado un código en el taller o lo has visto en otro lector.")
+                }
                 Section("Coche activo") {
                     Text("Todavía no has añadido ningún coche.")
                         .foregroundStyle(.secondary)

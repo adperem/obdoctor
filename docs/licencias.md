@@ -12,7 +12,7 @@ Ninguna dependencia todavía.
 ## Datos
 | Fuente | Versión | Licencia | Uso | Comprobado |
 |---|---|---|---|---|
-| OBDex (`github.com/foerbsnavi/OBDex`) | commit `9ba1ffa` (se fija al importar) | Datos CC0-1.0 (`LICENSE-DATA`); scripts MIT | Base de los códigos de avería y PID. Las fichas en español son propias. Cita voluntaria: "Datos de códigos OBD-II: obdex (CC0-1.0)" | 2026-12-10 |
+| OBDex (`github.com/foerbsnavi/OBDex`) | commit `9ba1ffa095f3140d9e21b985b322ddea3134bb60`, fijado en `scripts/importar_obdex.py` e importado en `Packages/Conocimiento` (9.533 códigos genéricos, sin PID todavía) | Datos CC0-1.0 (`LICENSE-DATA`); scripts MIT | Base de los códigos de avería y PID. Las fichas en español son propias. Cita voluntaria: "Datos de códigos OBD-II: obdex (CC0-1.0)" | 2026-12-10 |
 
 La norma SAE J2012 sigue protegida por copyright: no se copia texto suyo ni de manuales de fabricante.
 

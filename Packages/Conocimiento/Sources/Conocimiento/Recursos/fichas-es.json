@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "fichas": [
+    {
+      "codigo": "P0016",
+      "titulo": "El cigüeñal y el árbol de levas no van sincronizados",
+      "resumen": "La centralita compara la posición del cigüeñal con la del árbol de levas y no cuadran. Suele ser la cadena o la correa de distribución estirada o el sistema de distribución variable. Si es la distribución, conviene no dejarlo: una cadena que salta puede romper el motor.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Cadena de distribución estirada o tensor gastado",
+        "Válvula o actuador de la distribución variable atascado",
+        "Aceite viejo, bajo de nivel o de viscosidad incorrecta",
+        "Sensor de cigüeñal o de árbol de levas defectuoso",
+        "Correa de distribución mal puesta tras un cambio"
+      ],
+      "que_revisar": [
+        "Nivel y estado del aceite",
+        "Si se oye un traqueteo metálico al arrancar en frío",
+        "Cuándo se cambió la distribución por última vez"
+      ],
+      "para_el_taller": "Tengo un P0016. Quiero que miren la distribución antes de cambiar sensores.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "86a86e53c580637b" }
+    },
+    {
+      "codigo": "P0101",
+      "titulo": "El caudalímetro da una lectura que no cuadra",
+      "resumen": "El caudalímetro mide el aire que entra al motor. Su lectura no encaja con lo que la centralita espera según las revoluciones y la carga. El coche puede ir peor, gastar más o entrar en modo de emergencia.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Caudalímetro sucio o averiado",
+        "Toma de aire suelta o rota entre el caudalímetro y el motor",
+        "Filtro de aire muy sucio o mal colocado",
+        "En diésel, fallo en la válvula EGR o en el turbo"
+      ],
+      "que_revisar": [
+        "Que los manguitos de admisión estén bien sujetos y sin grietas",
+        "El estado del filtro de aire"
+      ],
+      "para_el_taller": "Tengo un P0101. Que comprueben fugas de admisión antes de cambiar el caudalímetro.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "45703c9f2d83056d" }
+    },
+    {
+      "codigo": "P0128",
+      "titulo": "El motor tarda demasiado en coger temperatura",
+      "resumen": "El motor no llega a su temperatura de trabajo en el tiempo esperado. Casi siempre es el termostato, que se queda abierto. Gasta algo más y la calefacción calienta poco, pero no suele ser urgente.",
+      "gravedad": "baja",
+      "conduccion": "puedes_seguir",
+      "causas": [
+        "Termostato que se queda abierto",
+        "Sensor de temperatura del refrigerante defectuoso",
+        "Nivel de refrigerante bajo"
+      ],
+      "que_revisar": [
+        "Nivel del refrigerante, con el motor frío",
+        "Si la aguja de temperatura sube menos que antes"
+      ],
+      "para_el_taller": "Tengo un P0128. Lo normal es el termostato.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "12596ced6bdf879f" }
+    },
+    {
+      "codigo": "P0171",
+      "titulo": "La mezcla va pobre en la bancada 1",
+      "resumen": "La centralita está añadiendo más combustible del normal para compensar. Entra más aire del que mide o llega menos combustible del que debería. El coche puede ir a tirones o ralentí inestable.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Toma de aire después del caudalímetro: un manguito roto o una junta de admisión",
+        "Caudalímetro sucio",
+        "Presión de combustible baja: bomba o filtro",
+        "Inyectores sucios",
+        "Sonda lambda delantera defectuosa"
+      ],
+      "que_revisar": [
+        "Si se oye un silbido con el motor al ralentí",
+        "Manguitos de admisión y del sistema de vacío"
+      ],
+      "para_el_taller": "Tengo un P0171. Que busquen tomas de aire primero.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "cafd1a5b49d8c000" }
+    },
+    {
+      "codigo": "P0172",
+      "titulo": "La mezcla va rica en la bancada 1",
+      "resumen": "Al motor le llega más combustible del que necesita y la centralita no consigue corregirlo. Gasta más, puede oler a gasolina y, si dura, el catalizador se estropea.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Inyector que gotea",
+        "Caudalímetro sucio que mide menos aire del real",
+        "Presión de combustible demasiado alta",
+        "Sonda lambda o sensor de temperatura del motor defectuosos",
+        "Filtro de aire muy sucio"
+      ],
+      "que_revisar": [
+        "Olor a gasolina o humo negro por el escape",
+        "El estado del filtro de aire"
+      ],
+      "para_el_taller": "Tengo un P0172. Que revisen inyectores y caudalímetro.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "04670ea006609498" }
+    },
+    {
+      "codigo": "P0174",
+      "titulo": "La mezcla va pobre en la bancada 2",
+      "resumen": "Lo mismo que el P0171, en la otra mitad del motor (solo en motores en V). Si salen los dos a la vez, la causa suele ser común: una toma de aire, el caudalímetro o la presión de combustible.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Toma de aire en la admisión",
+        "Caudalímetro sucio",
+        "Presión de combustible baja",
+        "Inyectores sucios de esa bancada"
+      ],
+      "que_revisar": [
+        "Si también aparece el P0171",
+        "Manguitos de admisión y del sistema de vacío"
+      ],
+      "para_el_taller": "Tengo un P0174. Si también hay un P0171, que busquen una causa común.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "2158847487155a7e" }
+    },
+    {
+      "codigo": "P0299",
+      "titulo": "El turbo no da la presión que debería",
+      "resumen": "La presión del turbo se queda por debajo de lo que pide la centralita. Notarás que el coche no tira y puede entrar en modo de emergencia, con la potencia limitada para protegerse.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Manguito del turbo o del intercooler suelto o roto",
+        "Geometría variable del turbo atascada por carbonilla",
+        "Válvula de descarga o su actuador averiados",
+        "Sensor de presión del turbo defectuoso",
+        "Turbo gastado"
+      ],
+      "que_revisar": [
+        "Manguitos entre el turbo, el intercooler y la admisión",
+        "Si hay aceite en los manguitos o silbidos nuevos"
+      ],
+      "para_el_taller": "Tengo un P0299. Que comprueben fugas en los manguitos antes de cambiar el turbo.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "9116b48f2f73d84b" }
+    },
+    {
+      "codigo": "P0300",
+      "titulo": "El motor tiene fallos de encendido en varios cilindros",
+      "resumen": "Alguno o varios cilindros no queman bien la mezcla. Lo notas como tirones o vibraciones. Si el testigo parpadea, para en cuanto puedas: el combustible sin quemar puede dañar el catalizador en pocos kilómetros.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Bujías gastadas o cables y bobinas en mal estado",
+        "Toma de aire en la admisión",
+        "Presión de combustible baja o inyectores sucios",
+        "Combustible de mala calidad o con agua",
+        "Compresión baja en algún cilindro"
+      ],
+      "que_revisar": [
+        "Si el testigo está fijo o parpadea",
+        "Cuándo se cambiaron las bujías"
+      ],
+      "para_el_taller": "Tengo un P0300 con fallos en varios cilindros. Que miren primero lo que comparten: admisión y combustible.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "86cfa2570a777803" }
+    },
+    {
+      "codigo": "P0301",
+      "titulo": "El cilindro 1 tiene fallos de encendido",
+      "resumen": "El cilindro 1 no quema bien la mezcla. Como solo es uno, lo habitual es la bujía, la bobina o el inyector de ese cilindro. Si el testigo parpadea, para en cuanto puedas para no dañar el catalizador.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Bujía del cilindro 1 gastada",
+        "Bobina del cilindro 1 averiada",
+        "Inyector del cilindro 1 sucio o averiado",
+        "Compresión baja en el cilindro 1"
+      ],
+      "que_revisar": [
+        "Si el testigo está fijo o parpadea",
+        "Cuándo se cambiaron las bujías"
+      ],
+      "para_el_taller": "Tengo un P0301. Una prueba rápida es cambiar la bobina de cilindro y ver si el fallo la sigue.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "ac0f57c46f44234d" }
+    },
+    {
+      "codigo": "P0335",
+      "titulo": "Fallo en el sensor del cigüeñal",
+      "resumen": "La centralita no recibe bien la señal del sensor que le dice en qué posición está el cigüeñal. Sin esa señal el motor puede pararse de golpe o no arrancar.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Sensor del cigüeñal averiado",
+        "Cable o conector del sensor dañado",
+        "Corona del volante motor dañada o sucia"
+      ],
+      "que_revisar": [
+        "Si el motor se ha calado solo o le cuesta arrancar en caliente"
+      ],
+      "para_el_taller": "Tengo un P0335. Que revisen el sensor del cigüeñal y su cableado.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "10e7bfc5a089ebed" }
+    },
+    {
+      "codigo": "P0401",
+      "titulo": "Pasa poco gas por la válvula EGR",
+      "resumen": "La válvula EGR devuelve parte de los gases de escape a la admisión para reducir emisiones. La centralita detecta que pasa menos de lo esperado. Suele ser carbonilla y es frecuente en diésel.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Válvula EGR o sus conductos obstruidos por carbonilla",
+        "Válvula EGR averiada",
+        "Enfriador de EGR obstruido",
+        "Sensor de presión o de posición de la EGR defectuoso"
+      ],
+      "que_revisar": [
+        "Si haces sobre todo trayectos cortos por ciudad"
+      ],
+      "para_el_taller": "Tengo un P0401. Que limpien o revisen la EGR. No vale anularla: es ilegal y la ITV lo rechaza.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "4d20bd69283bc713" }
+    },
+    {
+      "codigo": "P0420",
+      "titulo": "El catalizador ya no limpia bien los gases",
+      "resumen": "La centralita compara las sondas lambda de antes y después del catalizador y ve que el catalizador ya no trabaja como debe. El coche suele ir igual, pero contamina más y con el testigo encendido no pasa la ITV.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Catalizador gastado o contaminado por aceite o refrigerante",
+        "Catalizador dañado por fallos de encendido o mezcla rica",
+        "Sonda lambda trasera lenta o defectuosa",
+        "Fuga en el escape cerca de las sondas"
+      ],
+      "que_revisar": [
+        "Si hay también códigos de fallos de encendido o de mezcla: arréglalos primero",
+        "Si el motor gasta aceite"
+      ],
+      "para_el_taller": "Tengo un P0420. Que comprueben la sonda trasera y fugas de escape antes de cambiar el catalizador.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "463ee1096e5a1f67" }
+    },
+    {
+      "codigo": "P0430",
+      "titulo": "El catalizador de la bancada 2 ya no limpia bien los gases",
+      "resumen": "Lo mismo que el P0420, en el catalizador de la otra mitad del motor (motores en V o con dos catalizadores). Contamina más y con el testigo encendido no pasa la ITV.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Catalizador de la bancada 2 gastado o contaminado",
+        "Sonda lambda trasera de la bancada 2 defectuosa",
+        "Fuga en el escape cerca de las sondas"
+      ],
+      "que_revisar": [
+        "Si hay también códigos de fallos de encendido o de mezcla"
+      ],
+      "para_el_taller": "Tengo un P0430. Que comprueben la sonda trasera de la bancada 2 antes de cambiar el catalizador.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "dccfa50a101db6bc" }
+    },
+    {
+      "codigo": "P0442",
+      "titulo": "Pequeña fuga en el circuito de vapores de gasolina",
+      "resumen": "El depósito y sus conductos están cerrados para que los vapores de gasolina no salgan al aire. La centralita ha detectado una fuga pequeña. No afecta a la conducción.",
+      "gravedad": "baja",
+      "conduccion": "puedes_seguir",
+      "causas": [
+        "Tapón del depósito mal cerrado o con la junta gastada",
+        "Manguito del circuito de vapores agrietado",
+        "Válvula de purga o de ventilación defectuosa"
+      ],
+      "que_revisar": [
+        "Que el tapón del depósito cierre bien y su junta esté entera"
+      ],
+      "para_el_taller": "Tengo un P0442. Si el tapón está bien, que hagan una prueba de humo.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "ff8270805eeddb5b" }
+    },
+    {
+      "codigo": "P0455",
+      "titulo": "Fuga grande en el circuito de vapores de gasolina",
+      "resumen": "La centralita ha detectado una fuga grande en el circuito de vapores del depósito. Lo más habitual es el tapón del depósito abierto o mal puesto. No afecta a la conducción.",
+      "gravedad": "baja",
+      "conduccion": "puedes_seguir",
+      "causas": [
+        "Tapón del depósito abierto, flojo o ausente",
+        "Manguito del circuito de vapores suelto o roto",
+        "Válvula de purga atascada abierta"
+      ],
+      "que_revisar": [
+        "Que el tapón del depósito esté puesto y apretado"
+      ],
+      "para_el_taller": "Tengo un P0455. Si el tapón está bien, que revisen manguitos y la válvula de purga.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "fd6a8c7c483fb05e" }
+    },
+    {
+      "codigo": "P2002",
+      "titulo": "El filtro de partículas no retiene bien el hollín",
+      "resumen": "La centralita mide la presión antes y después del filtro de partículas y ve que filtra menos de lo debido. Puede estar dañado o el sensor de presión dar datos falsos. Sin el filtro en buen estado, el coche no pasa la ITV.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Sensor de presión diferencial o sus tubos defectuosos",
+        "Filtro de partículas agrietado o dañado",
+        "Fuga en el escape antes del filtro"
+      ],
+      "que_revisar": [
+        "Si sale humo por el escape al acelerar"
+      ],
+      "para_el_taller": "Tengo un P2002. Que revisen el sensor de presión diferencial y sus tubos antes de cambiar el filtro. No vale anularlo: es ilegal.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "34f5ee3ce560ece6" }
+    },
+    {
+      "codigo": "P2463",
+      "titulo": "El filtro de partículas está lleno de hollín",
+      "resumen": "El filtro de partículas ha acumulado más hollín del que puede quemar solo. Pasa en coches que hacen sobre todo trayectos cortos. El coche puede limitar la potencia para protegerse.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Trayectos cortos que no dejan terminar la regeneración",
+        "Regeneraciones interrumpidas",
+        "Sensor de presión diferencial defectuoso",
+        "Inyectores o EGR que producen demasiado hollín",
+        "Aceite incorrecto o nivel de aditivo bajo en los coches que lo usan"
+      ],
+      "que_revisar": [
+        "Si el manual permite una regeneración circulando: un trayecto por autovía a ritmo constante",
+        "Nivel de aceite: si sube, puede haber combustible en el aceite"
+      ],
+      "para_el_taller": "Tengo un P2463. Que hagan una regeneración forzada y busquen por qué se llena.",
+      "revision": null,
+      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "507d7118e18ba7dd" }
+    }
+  ]
+}

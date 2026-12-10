@@ -23,7 +23,7 @@ Los ADR completos están en el vault (`proyectos/obdoctor/decisiones/`, desde la
 - **Paquetes SwiftPM**, con la lógica probada con `swift test` sin simulador:
   - `ObdNucleo`: protocolo ELM327, PID según SAE J1979, códigos de avería, lista blanca de comandos y `Escaner`, que habla con el adaptador a través del protocolo `CanalELM`. El canal solo acepta un `ComandoAutorizado`, que solo crea `ListaBlanca.autorizar`. El mismo paquete trae `SimuladorELM`: un ELM327 con coches de prueba y `CanalSimulado`, para los tests y el coche de demostración.
   - `ObdTransporte`: `CanalSerie` (un `CanalELM` sobre cualquier `EnlaceSerie`: una sola petición en vuelo, respuesta acumulada hasta `>` con límite y tiempo máximo propio) y `CentralBLE` (Core Bluetooth en el hilo principal, perfil cerrado de adaptadores en `PerfilBLE`, restauración de estado). `ConectorWiFi` (TCP con Network solo en `EnlaceWiFi.swift`, a una `DireccionAdaptador` que solo admite IPv4 privadas, y solo en primer plano). El modo demo usa `CanalSimulado` de `SimuladorELM`. `SesionDiagnostico` (`@Observable`, hilo principal) es lo que ven las vistas: fases de búsqueda, conexión y escaneo, y los errores ya traducidos a `FalloSesion`. Core Bluetooth solo se prueba con un adaptador real; el resto, con `swift test`.
-  - `Conocimiento`: fichas de códigos y reglas de inspección por país, en JSON versionado.
+  - `Conocimiento`: `BaseConocimiento` con los códigos de OBDex (`Recursos/obdex.json`, generado por `scripts/importar_obdex.py` desde el commit fijado; no se edita a mano) y las fichas propias en español (`Recursos/fichas-es.json`). Una ficha solo da gravedad y "¿puedo conducir?" si tiene `revision` con quién y cuándo y su huella de origen coincide con OBDex. Más adelante, las reglas de la ITV.
   - `Informes`: PDF.
 - **Simulador propio de ELM327** en Swift para los tests y el coche de demostración. ELM327-emulator no sirve: es CC BY-NC-SA.
 - **Proyecto Xcode generado con XcodeGen** desde `project.yml`. El `.xcodeproj` no se versiona. No hay Mac: todo se compila y se prueba en GitHub Actions.
@@ -42,6 +42,8 @@ docs/                       licencias, lista blanca de dependencias y, más adel
 No se puede compilar en este PC (Windows). Lo que sí corre aquí (Python 3.10 o superior, solo biblioteca estándar, siempre con `-I`):
 - `python -I scripts/verificar_codigo.py`
 - `python -I scripts/verificar_dependencias.py`
+- `python -I scripts/verificar_conocimiento.py`: fichas frente a OBDex (campos, combinaciones de gravedad y conducción, huellas de origen).
+- `python -I scripts/importar_obdex.py <clon de OBDex en el commit fijado>`: solo al subir de commit; revisar el diff.
 
 En CI (`.github/workflows/ci.yml`): un trabajo en Ubuntu con las dos comprobaciones y otro en la imagen `xcode-27` con:
 - XcodeGen 2.49.0 descargado con su SHA-256 comprobado y `xcodegen generate`.

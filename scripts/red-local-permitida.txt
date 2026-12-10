@@ -1,0 +1,3 @@
+# Archivos de producción que pueden usar el framework Network (una ruta relativa por línea).
+# Solo el transporte Wi-Fi hacia el adaptador OBD-II, siempre a una IPv4 privada (ADR-0017 adaptado).
+# Vacía hasta que exista ObdTransporte.

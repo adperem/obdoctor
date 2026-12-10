@@ -1,0 +1,3 @@
+# URL literales que el código de producción puede contener (una por línea, exacta).
+# Solo enlaces que abre Safari o el sistema: política de privacidad, EULA, gestionar suscripción.
+# Vacía en el Hito 1.

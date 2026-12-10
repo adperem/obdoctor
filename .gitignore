@@ -1,0 +1,29 @@
+# Proyecto generado por XcodeGen
+*.xcodeproj/
+*.xcworkspace/
+!Packages/**/*.xcworkspace/
+
+# Xcode y SwiftPM
+DerivedData/
+.build/
+.swiftpm/
+# Package.resolved se regenera en CI y lo vigila la lista blanca (docs/dependencias-permitidas.json)
+Packages/**/Package.resolved
+*.xcresult
+xcuserdata/
+
+# Capturas de coches reales sin revisar: pueden llevar el VIN. Solo se versionan las anonimizadas.
+capturas/brutas/
+
+# Sistema
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Secretos (nunca en el repositorio)
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision

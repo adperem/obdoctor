@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODEGEN_VERSION: "2.49.0"
+  XCODEGEN_SHA256: "ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53"
+
+jobs:
+  privacidad:
+    name: Comprobaciones de privacidad
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Código sin internet ni logs de contenido
+        run: python3 -I scripts/verificar_codigo.py
+      - name: Dependencias permitidas
+        run: python3 -I scripts/verificar_dependencias.py
+
+  ios:
+    name: Compilación y tests (iOS)
+    needs: privacidad
+    # Imagen de GitHub con Xcode 27 sobre macOS 27 (arm64), la misma que actalocal. Si la etiqueta cambia, usar macos-26.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versión de Xcode
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Instalar XcodeGen (versión y SHA-256 fijados)
+        run: |
+          curl -sSLf -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
+          chmod +x "$RUNNER_TEMP/xcodegen/xcodegen/bin/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Generar el proyecto
+        run: xcodegen generate
+
+      # Cada paquete de Packages/ con su swift test, sin simulador. Sin paquetes, el paso no hace nada.
+      - name: Tests de los paquetes (swift test)
+        run: |
+          shopt -s nullglob
+          for manifiesto in Packages/*/Package.swift; do
+            paquete=$(dirname "$manifiesto")
+            echo "::group::swift test $paquete"
+            swift test --package-path "$paquete"
+            echo "::endgroup::"
+          done
+
+      - name: Resolver paquetes y comprobar dependencias
+        run: |
+          xcodebuild -resolvePackageDependencies -project Obdoctor.xcodeproj -scheme Obdoctor \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm"
+          python3 -I scripts/verificar_dependencias.py
+          if [ -d "$RUNNER_TEMP/spm/checkouts" ]; then
+            python3 -I scripts/verificar_dependencias.py --checkouts "$RUNNER_TEMP/spm/checkouts"
+          fi
+
+      - name: Tests de la app en el simulador
+        run: |
+          DESTINO=$(python3 -I scripts/elegir_simulador.py)
+          xcodebuild test \
+            -project Obdoctor.xcodeproj \
+            -scheme Obdoctor \
+            -destination "$DESTINO" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -resultBundlePath "$RUNNER_TEMP/resultados.xcresult" \
+            CODE_SIGNING_ALLOWED=NO

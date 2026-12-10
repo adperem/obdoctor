@@ -1,0 +1,70 @@
+# Obdoctor
+
+App iOS de diagnóstico del coche por OBD-II, en español y para España. Con un adaptador barato responde a tres momentos: se ha encendido un testigo, toca pasar la ITV y se va a comprar o vender un usado. "Obdoctor" es el nombre del proyecto; el comercial está pendiente.
+
+El contexto del proyecto (estado, sesiones, ADR y diseño) vive en el vault personal de notas, en `proyectos/obdoctor/`. Este archivo recoge lo que hace falta para trabajar en el código.
+
+## Requisitos duros (no negociables)
+- **Solo lectura.** Ningún comando al coche fuera de la lista blanca de `ObdNucleo`. Borrar códigos (modo 04) solo tras confirmación explícita del usuario, y un test lo comprueba. Nada de codificar ni escribir en centralitas.
+- **La gravedad y el "¿puedo conducir?" salen siempre de las fichas**, nunca del modelo de IA. Una ficha sin revisar nunca dice "puedes conducir".
+- **Sin servidor ni cuenta.** La única red es la local, hacia el adaptador Wi-Fi, y solo desde los archivos de `scripts/red-local-permitida.txt`, siempre a una IPv4 privada. Nada de `URLSession`, WebKit ni URL literales, salvo los enlaces legales de `scripts/urls-permitidas.txt`.
+- **Sin telemetría, analítica ni crash reporters de terceros** (ADR-0023). Compras con StoreKit 2 directamente.
+- **Logs:** solo `Logger` (os) y cualquier valor dinámico con `privacy: .private`. Prohibidos `print`, `NSLog`, `debugPrint`, `dump` y `privacy: .public`. El VIN es un dato personal: nunca en logs.
+- **Lo que devuelve el adaptador es entrada no confiable.** Se valida longitud, formato y rango antes de interpretarlo; una respuesta rara da error, nunca un cuelgue.
+- **Cada regla de ITV lleva la versión del manual del que sale.** La app informa, no certifica.
+- Toda dependencia nueva se propone antes y se añade a `docs/dependencias-permitidas.json` con versión y revisión exactas. CI falla si aparece una que no está. Prevista solo GRDB.
+
+## Decisiones de arquitectura
+Los ADR completos están en el vault (`proyectos/obdoctor/decisiones/`, desde la adr-0018). Resumen:
+- **Plataforma**: solo iPhone, iOS 26 como mínimo, Swift 6 (modo de lenguaje 6, concurrencia estricta) y SwiftUI.
+- **Transporte**: Bluetooth LE como vía principal, con `bluetooth-central` y restauración de estado; Wi-Fi solo en primer plano; MFi aplazado (ADR-0019).
+- **IA**: Foundation Models en el iPhone, apoyada en las fichas (ADR-0021).
+- **Base de códigos**: datos de OBDex (CC0-1.0) importados de un commit fijo, con fichas propias en español (ADR-0024).
+- **Paquetes SwiftPM**, con la lógica probada con `swift test` sin simulador:
+  - `ObdNucleo`: protocolo ELM327, PID según SAE J1979, códigos de avería y lista blanca de comandos.
+  - `ObdTransporte`: Bluetooth LE, Wi-Fi y Demo, con un perfil por adaptador.
+  - `Conocimiento`: fichas de códigos y reglas de inspección por país, en JSON versionado.
+  - `Informes`: PDF.
+- **Simulador propio de ELM327** en Swift para los tests y el coche de demostración. ELM327-emulator no sirve: es CC BY-NC-SA.
+- **Proyecto Xcode generado con XcodeGen** desde `project.yml`. El `.xcodeproj` no se versiona. No hay Mac: todo se compila y se prueba en GitHub Actions.
+
+## Estructura
+```
+project.yml                 definición del proyecto (XcodeGen)
+Obdoctor/                   app: App/, Features/<área>/, Resources/
+Packages/                   paquetes SwiftPM con la lógica (ObdNucleo, ObdTransporte, Conocimiento, Informes)
+ObdoctorTests/              tests de la app
+scripts/                    comprobaciones de CI
+docs/                       licencias, lista blanca de dependencias y, más adelante, modelo de amenazas
+```
+
+## Comandos
+No se puede compilar en este PC (Windows). Lo que sí corre aquí (Python 3.10 o superior, solo biblioteca estándar, siempre con `-I`):
+- `python -I scripts/verificar_codigo.py`
+- `python -I scripts/verificar_dependencias.py`
+
+En CI (`.github/workflows/ci.yml`): un trabajo en Ubuntu con las dos comprobaciones y otro en la imagen `xcode-27` con:
+- XcodeGen 2.49.0 descargado con su SHA-256 comprobado y `xcodegen generate`.
+- `swift test` de cada paquete de `Packages/`.
+- Resolución de paquetes y `verificar_dependencias.py --checkouts`.
+- `xcodebuild test`, con el simulador que elige `scripts/elegir_simulador.py`.
+
+Las dependencias remotas se declaran con versión exacta. Los `Package.resolved` no se versionan.
+
+## Convenciones
+- Código, nombres de dominio y comentarios en español (`Escaneo`, `FichaCodigo`, `ReglaInspeccion`). Los identificadores sin tildes ni eñes.
+- Sin flechas en comentarios ni en documentos (ni ASCII ni Unicode).
+- Textos de la interfaz en `Localizable.xcstrings` (español como idioma de desarrollo). Tuteo, frases cortas y sin alarmismo.
+- Accesibilidad: estilos de texto del sistema, `accessibilityLabel` en los controles propios, respetar Reducir movimiento y el semáforo siempre con texto, nunca solo color.
+- La lógica sin UIKit ni SwiftUI va en los paquetes, con tests. Las vistas solo componen.
+- Tipos `Sendable` por defecto. Nada de `@unchecked Sendable` sin comentario que lo justifique.
+- Tests con Swift Testing.
+- Commits pequeños en español, en la rama `master`. Los push los hace Adrian.
+- Antes de dar algo por terminado, pasa las dos comprobaciones de `scripts/`. Si se toca Swift, no está terminado hasta que CI esté en verde: aquí no se puede compilar.
+- Identificador de bundle provisional `com.adperem.obdoctor`. Se decide con el nombre comercial.
+- Las capturas de coches reales sin anonimizar (VIN) van en `capturas/brutas/`, que no se versiona.
+
+## Documentos
+- `docs/licencias.md`: licencias, versiones y fecha de comprobación de dependencias, datos y herramientas.
+- `docs/dependencias-permitidas.json`: lista blanca de paquetes de SwiftPM.
+- `docs/threat-model.md`: modelo de amenazas STRIDE. Se escribe con `ObdTransporte`.

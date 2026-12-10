@@ -1,7 +1,8 @@
+import ObdTransporte
 import SwiftUI
 
 /// Pantalla principal "Mi coche": un acceso por cada momento del producto.
-/// En el Hito 1 los accesos son marcadores; cada hito rellena el suyo.
+/// "Testigo encendido" ya conecta y lee el coche; ITV y compraventa llegan en sus hitos.
 struct RaizView: View {
     var body: some View {
         NavigationStack {
@@ -22,9 +23,15 @@ struct RaizView: View {
             }
             .navigationTitle("Mi coche")
             .navigationDestination(for: Momento.self) { momento in
-                PendienteView(titulo: momento.titulo, mensaje: momento.pendiente)
+                switch momento {
+                case .testigo:
+                    ConexionView()
+                case .itv, .compraventa:
+                    PendienteView(titulo: momento.titulo, mensaje: momento.pendiente)
+                }
             }
         }
+        .avisoFalloSesion()
     }
 }
 
@@ -78,4 +85,5 @@ private struct PendienteView: View {
 
 #Preview {
     RaizView()
+        .environment(SesionDiagnostico())
 }

@@ -39,6 +39,9 @@ targets:
           - "Resources/Obdoctor.entitlements"
     dependencies:
       - package: ObdNucleo
+        product: ObdNucleo
+      - package: ObdNucleo
+        product: SimuladorELM
       - package: ObdTransporte
     settings:
       base:

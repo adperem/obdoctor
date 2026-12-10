@@ -1,0 +1,287 @@
+import Foundation
+import ObdNucleo
+import Observation
+
+public enum TipoConexion: Sendable, Equatable {
+    case demo
+    case bluetooth
+    case wifi
+}
+
+/// Lo que puede salir mal en una sesión, ya traducido para explicárselo al usuario.
+public enum FalloSesion: Error, Equatable, Sendable, CaseIterable {
+    case bluetoothApagado
+    case sinPermisoBluetooth
+    case bluetoothNoDisponible
+    case adaptadorNoEncontrado
+    case perfilDesconocido
+    case conexionFallida
+    case direccionInvalida
+    case wifiSinRespuesta
+    case wifiRechazada
+    case adaptadorNoResponde
+    case adaptadorNoCompatible
+    case sinContacto
+    case protocoloNoAdmitido
+    case desconectado
+    case comunicacion
+
+    init(_ error: ErrorBLE) {
+        switch error {
+        case .bluetoothApagado: self = .bluetoothApagado
+        case .sinPermiso: self = .sinPermisoBluetooth
+        case .noDisponible: self = .bluetoothNoDisponible
+        case .adaptadorNoEncontrado: self = .adaptadorNoEncontrado
+        case .tiempoAgotado: self = .adaptadorNoResponde
+        case .perfilDesconocido: self = .perfilDesconocido
+        case .fallo: self = .conexionFallida
+        }
+    }
+
+    init(_ error: ErrorWiFi) {
+        switch error {
+        case .tiempoAgotado: self = .wifiSinRespuesta
+        case .rechazada: self = .wifiRechazada
+        case .fallo: self = .conexionFallida
+        }
+    }
+
+    init(_ error: ErrorEscaner) {
+        switch error {
+        case .adaptadorNoResponde: self = .adaptadorNoResponde
+        case .adaptadorNoCompatible: self = .adaptadorNoCompatible
+        case .sinContacto: self = .sinContacto
+        case .protocoloNoAdmitido: self = .protocoloNoAdmitido
+        case .desconectado, .sinConectar, .cancelado: self = .desconectado
+        case .comunicacion, .listaBlanca, .borradoSinRespuesta: self = .comunicacion
+        }
+    }
+
+    /// Tras estos fallos ya no hay adaptador con el que hablar: la sesión vuelve al principio.
+    var cierraLaSesion: Bool {
+        switch self {
+        case .comunicacion: false
+        default: true
+        }
+    }
+}
+
+/// Estado de la conexión con el adaptador y del último escaneo, para las vistas.
+///
+/// Las vistas solo leen el estado y llaman a estos métodos. Todo en el hilo principal: los cambios
+/// llegan a SwiftUI sin saltos de hilo, y el trabajo pesado (el escaneo) ocurre en los actores de
+/// `Escaner` y `CanalSerie`.
+@MainActor
+@Observable
+public final class SesionDiagnostico {
+    public enum Fase: Equatable, Sendable {
+        case inactiva
+        case buscando
+        case conectando
+        case conectada
+        case escaneando
+    }
+
+    public private(set) var fase: Fase = .inactiva
+    public private(set) var tipo: TipoConexion?
+    /// Adaptadores Bluetooth vistos en la búsqueda, el de mejor señal primero.
+    public private(set) var adaptadores: [AdaptadorEncontrado] = []
+    public private(set) var informacion: InformacionAdaptador?
+    /// Se conserva al desconectar, para seguir viéndolo.
+    public private(set) var resultado: ResultadoEscaneo?
+    /// El último fallo. La vista lo borra al cerrar el aviso.
+    public var fallo: FalloSesion?
+
+    @ObservationIgnored private let tiempos: TiemposEscaner
+    @ObservationIgnored private var escaner: Escaner?
+    @ObservationIgnored private var canalSerie: CanalSerie?
+    @ObservationIgnored private var central: CentralBLE?
+    @ObservationIgnored private var tareaBusqueda: Task<Void, Never>?
+    /// Cambia en cada conexión y desconexión: un resultado que llega tarde de un intento anterior se descarta.
+    @ObservationIgnored private var intento = 0
+
+    public init(tiempos: TiemposEscaner = TiemposEscaner()) {
+        self.tiempos = tiempos
+    }
+
+    public var estaConectada: Bool { fase == .conectada || fase == .escaneando }
+
+    // MARK: - Conexión
+
+    /// Coche de demostración, o cualquier canal ya abierto.
+    public func conectar(canal: any CanalELM, tipo: TipoConexion = .demo) async {
+        await conectar(tipo) { .success(canal) }
+    }
+
+    public func conectarWiFi(ip: String, puerto: Int) async {
+        guard let direccion = DireccionAdaptador(ip: ip, puerto: puerto) else {
+            fallo = .direccionInvalida
+            return
+        }
+        await conectar(.wifi) {
+            do throws(ErrorWiFi) {
+                let canal = try await ConectorWiFi.conectar(a: direccion)
+                self.canalSerie = canal
+                return .success(canal)
+            } catch {
+                return .failure(FalloSesion(error))
+            }
+        }
+    }
+
+    public func conectarBluetooth(_ id: UUID) async {
+        let central = centralBLE()
+        await conectar(.bluetooth) {
+            do throws(ErrorBLE) {
+                let canal = try await central.conectar(id)
+                self.canalSerie = canal
+                return .success(canal)
+            } catch {
+                return .failure(FalloSesion(error))
+            }
+        }
+    }
+
+    private func conectar(_ tipo: TipoConexion, abrir: () async -> Result<any CanalELM, FalloSesion>) async {
+        guard fase == .inactiva || fase == .buscando else { return }
+        detenerBusqueda()
+        intento += 1
+        let este = intento
+        fallo = nil
+        informacion = nil
+        self.tipo = tipo
+        fase = .conectando
+
+        let canal: any CanalELM
+        switch await abrir() {
+        case .success(let abierto): canal = abierto
+        case .failure(let error):
+            guard intento == este else { return }
+            volverAlPrincipio(con: error)
+            return
+        }
+
+        let escaner = Escaner(canal: canal, tiempos: tiempos)
+        do throws(ErrorEscaner) {
+            let informacion = try await escaner.conectar()
+            guard intento == este else { return }
+            self.escaner = escaner
+            self.informacion = informacion
+            resultado = nil
+            fase = .conectada
+        } catch {
+            guard intento == este else { return }
+            await cerrarTransporte()
+            volverAlPrincipio(con: FalloSesion(error))
+        }
+    }
+
+    /// Termina la sesión. El resultado del último escaneo se conserva.
+    public func desconectar() async {
+        intento += 1
+        detenerBusqueda()
+        await cerrarTransporte()
+        escaner = nil
+        informacion = nil
+        tipo = nil
+        fase = .inactiva
+    }
+
+    /// Por Wi-Fi el socket no sobrevive a la suspensión: se cierra al salir y el usuario reconecta al
+    /// volver. Por Bluetooth LE la conexión sigue (bluetooth-central).
+    public func pasarASegundoPlano() async {
+        if tipo == .wifi {
+            await desconectar()
+        }
+    }
+
+    // MARK: - Escaneo
+
+    public func escanear() async {
+        guard fase == .conectada, let escaner else { return }
+        let este = intento
+        fallo = nil
+        fase = .escaneando
+        do throws(ErrorEscaner) {
+            let resultado = try await escaner.escanear()
+            guard intento == este else { return }
+            self.resultado = resultado
+            fase = .conectada
+        } catch {
+            guard intento == este else { return }
+            let fallo = FalloSesion(error)
+            if fallo.cierraLaSesion {
+                await desconectar()
+            } else {
+                fase = .conectada
+            }
+            self.fallo = fallo
+        }
+    }
+
+    // MARK: - Búsqueda Bluetooth LE
+
+    /// Empieza a buscar adaptadores. Es lo que hace que iOS pida el permiso de Bluetooth la primera vez,
+    /// así que solo se llama cuando el usuario lo pide.
+    public func buscarAdaptadores() {
+        guard fase == .inactiva else { return }
+        fallo = nil
+        adaptadores = []
+        fase = .buscando
+        let central = centralBLE()
+        tareaBusqueda = Task { [weak self] in
+            do throws(ErrorBLE) {
+                let flujo = try await central.buscar()
+                for await adaptador in flujo {
+                    self?.anadir(adaptador)
+                }
+            } catch {
+                guard let self, self.fase == .buscando else { return }
+                self.fase = .inactiva
+                self.fallo = FalloSesion(error)
+            }
+        }
+    }
+
+    public func detenerBusqueda() {
+        tareaBusqueda?.cancel()
+        tareaBusqueda = nil
+        central?.detenerBusqueda()
+        if fase == .buscando {
+            fase = .inactiva
+        }
+    }
+
+    private func anadir(_ adaptador: AdaptadorEncontrado) {
+        guard fase == .buscando else { return }
+        adaptadores.removeAll { $0.id == adaptador.id }
+        adaptadores.append(adaptador)
+        adaptadores.sort { $0.intensidad > $1.intensidad }
+    }
+
+    // MARK: - Transporte
+
+    private func centralBLE() -> CentralBLE {
+        if let central { return central }
+        let nueva = CentralBLE()
+        central = nueva
+        return nueva
+    }
+
+    private func cerrarTransporte() async {
+        let canal = canalSerie
+        canalSerie = nil
+        if tipo == .bluetooth {
+            central?.desconectar()
+        }
+        await canal?.cerrar()
+    }
+
+    private func volverAlPrincipio(con error: FalloSesion) {
+        escaner = nil
+        informacion = nil
+        tipo = nil
+        fase = .inactiva
+        fallo = error
+    }
+}

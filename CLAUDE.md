@@ -67,4 +67,4 @@ Las dependencias remotas se declaran con versión exacta. Los `Package.resolved`
 ## Documentos
 - `docs/licencias.md`: licencias, versiones y fecha de comprobación de dependencias, datos y herramientas.
 - `docs/dependencias-permitidas.json`: lista blanca de paquetes de SwiftPM.
-- `docs/threat-model.md`: modelo de amenazas STRIDE. Se escribe con `ObdTransporte`.
+- `docs/threat-model.md`: modelo de amenazas STRIDE. Se revisa al tocar el transporte, el protocolo, el almacenamiento, los informes o el asistente.

@@ -22,6 +22,10 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     DEAD_CODE_STRIPPING: YES
 
+packages:
+  ObdNucleo:
+    path: Packages/ObdNucleo
+
 targets:
   Obdoctor:
     type: application
@@ -31,6 +35,8 @@ targets:
         excludes:
           - "Resources/Info.plist"
           - "Resources/Obdoctor.entitlements"
+    dependencies:
+      - package: ObdNucleo
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adperem.obdoctor

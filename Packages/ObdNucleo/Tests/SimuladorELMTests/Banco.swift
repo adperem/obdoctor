@@ -20,7 +20,7 @@ struct Banco {
     mutating func iniciar() throws -> String {
         let version = try at(.reiniciar)
         let configuracion: [Comando] = [
-            .ecoDesactivado, .saltosDeLineaDesactivados, .espaciosActivados, .cabecerasActivadas, .protocoloAutomatico,
+            .ecoDesactivado, .saltosDeLineaDesactivados, .espaciosDesactivados, .cabecerasActivadas, .protocoloAutomatico,
         ]
         for comando in configuracion {
             let respuesta = try at(comando)

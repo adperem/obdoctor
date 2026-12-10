@@ -11,7 +11,7 @@ struct ListaBlancaTests {
         (Comando.reiniciar, "ATZ"),
         (.ecoDesactivado, "ATE0"),
         (.saltosDeLineaDesactivados, "ATL0"),
-        (.espaciosActivados, "ATS1"),
+        (.espaciosDesactivados, "ATS0"),
         (.cabecerasActivadas, "ATH1"),
         (.protocoloAutomatico, "ATSP0"),
         (.describirProtocoloNumero, "ATDPN"),

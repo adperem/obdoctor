@@ -9,8 +9,8 @@ public enum Comando: Sendable, Equatable {
     case ecoDesactivado
     /// ATL0: sin salto de línea tras el retorno de carro.
     case saltosDeLineaDesactivados
-    /// ATS1: espacios entre bytes (más fácil de leer en las capturas; el análisis los ignora).
-    case espaciosActivados
+    /// ATS0: sin espacios entre bytes. Menos bytes por Bluetooth y menos BUFFER FULL; el análisis admite los dos formatos.
+    case espaciosDesactivados
     /// ATH1: cabeceras visibles, para saber qué centralita responde.
     case cabecerasActivadas
     /// ATSP0: el adaptador busca el protocolo del coche.
@@ -43,7 +43,7 @@ public enum Comando: Sendable, Equatable {
         case .reiniciar: "ATZ"
         case .ecoDesactivado: "ATE0"
         case .saltosDeLineaDesactivados: "ATL0"
-        case .espaciosActivados: "ATS1"
+        case .espaciosDesactivados: "ATS0"
         case .cabecerasActivadas: "ATH1"
         case .protocoloAutomatico: "ATSP0"
         case .describirProtocoloNumero: "ATDPN"
@@ -95,7 +95,7 @@ public struct ComandoAutorizado: Sendable, Equatable {
 public enum ListaBlanca {
     public static let vigenciaConfirmacion: TimeInterval = 60
 
-    private static let comandosAT: Set<String> = ["ATZ", "ATE0", "ATL0", "ATS1", "ATH1", "ATSP0", "ATDPN", "ATI", "ATRV"]
+    private static let comandosAT: Set<String> = ["ATZ", "ATE0", "ATL0", "ATS0", "ATH1", "ATSP0", "ATDPN", "ATI", "ATRV"]
 
     /// Autoriza un comando para enviarlo al adaptador.
     public static func autorizar(_ comando: Comando, ahora: Date) throws(ErrorListaBlanca) -> ComandoAutorizado {

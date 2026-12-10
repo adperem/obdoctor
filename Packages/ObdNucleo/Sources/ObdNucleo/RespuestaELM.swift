@@ -64,8 +64,10 @@ public enum RespuestaELM {
         guard bruto.utf8.count <= longitudMaxima else { throw ErrorELM.respuestaDemasiadoLarga }
         let eco = normalizar(comandoEnviado)
         var resultado: [String] = []
+        // El ELM327 puede colar bytes 00 espurios: se ignoran, como pide su hoja de datos.
         // isNewline cubre "\r", "\n" y "\r\n", que en Swift es un solo carácter.
-        for trozo in bruto.split(whereSeparator: { $0.isNewline || $0 == ">" }) {
+        let sinNulos = bruto.filter { $0 != "\0" }
+        for trozo in sinNulos.split(whereSeparator: { $0.isNewline || $0 == ">" }) {
             var linea = trozo.trimmingCharacters(in: .whitespaces)
             let mayusculas = linea.uppercased()
             if mayusculas.hasPrefix("SEARCHING") { continue }
@@ -82,18 +84,17 @@ public enum RespuestaELM {
         return resultado
     }
 
+    /// Los mensajes se buscan dentro de la línea: BUFFER FULL y los errores pueden ir pegados a datos
+    /// incompletos. Una línea de datos solo tiene dígitos hexadecimales, así que no hay falsos positivos.
     static func error(en linea: String) -> ErrorELM? {
         let texto = linea.uppercased()
-        switch texto {
-        case "NO DATA": return .sinDatos
-        case "?": return .comandoDesconocido
-        case "STOPPED": return .detenido
-        case "BUFFER FULL": return .bufferLleno
-        default: break
-        }
-        if texto.hasPrefix("UNABLE TO CONNECT") { return .noConecta }
-        if texto.hasPrefix("LV RESET") || texto.hasPrefix("ACT ALERT") || texto.hasPrefix("LP ALERT") { return .detenido }
-        if texto.contains("ERROR") { return .errorBus }
+        if texto == "?" { return .comandoDesconocido }
+        if texto.contains("NO DATA") { return .sinDatos }
+        if texto.contains("UNABLE TO CONNECT") { return .noConecta }
+        if texto.contains("BUFFER FULL") { return .bufferLleno }
+        if ["STOPPED", "LV RESET", "ACT ALERT", "LP ALERT"].contains(where: { texto.contains($0) }) { return .detenido }
+        // CAN ERROR, BUS ERROR, DATA ERROR, <RX ERROR, ERR94 y BUS BUSY.
+        if texto.contains("ERR") || texto.contains("BUS BUSY") { return .errorBus }
         return nil
     }
 

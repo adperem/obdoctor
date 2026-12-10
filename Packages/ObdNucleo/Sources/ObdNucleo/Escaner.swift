@@ -86,7 +86,7 @@ public actor Escaner {
         _ = try await atObligatorio(.ecoDesactivado)
         // Opcionales: el análisis de respuestas admite saltos de línea y espacios.
         _ = try await at(.saltosDeLineaDesactivados)
-        _ = try await at(.espaciosActivados)
+        _ = try await at(.espaciosDesactivados)
         _ = try await atObligatorio(.cabecerasActivadas)
         _ = try await atObligatorio(.protocoloAutomatico)
 
@@ -221,11 +221,16 @@ public actor Escaner {
     private func pedir(_ comando: Comando, _ protocolo: Protocolo) async throws(ErrorEscaner) -> [MensajeECU]? {
         switch try await lineas(comando, tiempo: tiempos.peticion, reintentos: tiempos.reintentos) {
         case .success(let lineasDatos):
+            let mensajes: [MensajeECU]
             do {
-                return try Ensamblador.mensajes(lineasDatos, protocolo: protocolo)
+                mensajes = try Ensamblador.mensajes(lineasDatos, protocolo: protocolo)
             } catch {
                 throw ErrorEscaner.comunicacion
             }
+            // Una respuesta negativa (7F servicio motivo) es una centralita que no admite la petición:
+            // se descarta como un NO DATA, sin abortar el escaneo.
+            let validos = mensajes.filter { $0.datos.first != 0x7F }
+            return validos.isEmpty ? nil : validos
         case .failure(.sinDatos):
             return nil
         case .failure(.noConecta):

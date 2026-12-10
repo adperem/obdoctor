@@ -50,7 +50,7 @@ struct EscanerTests {
 
     @Test func clonQueNoEntiendeLosEspaciosSigueSirviendo() async throws {
         let canal = CanalSimulado(coche: .gasolinaConP0420)
-        await canal.programar(.respuesta("?\r\r>"), para: "ATS1")
+        await canal.programar(.respuesta("?\r\r>"), para: "ATS0")
         await canal.programar(.respuesta("?\r\r>"), para: "ATL0")
         let escaner = crearEscaner(canal)
         let informacion = try await escaner.conectar()
@@ -142,6 +142,25 @@ struct EscanerTests {
         await #expect(throws: ErrorEscaner.comunicacion) {
             try await escaner.escanear()
         }
+    }
+
+    @Test func respuestaNegativaDeUnaCentralitaNoAbortaElEscaneo() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        // El cambio contesta "servicio no admitido" (7F 0A 11) a los permanentes.
+        await canal.programar(.respuesta("7E8 03 4A 01 04 20\r7E9 03 7F 0A 11\r\r>"), para: "0A")
+        let resultado = try await escaner.escanear()
+        #expect(resultado.permanentes?.map(\.ecu) == ["7E8"])
+    }
+
+    @Test func soloRespuestasNegativasEsComoNoData() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        await canal.programar(.respuesta("7E8 03 7F 0A 11\r\r>"), para: "0A")
+        let resultado = try await escaner.escanear()
+        #expect(resultado.permanentes == nil)
     }
 
     @Test func desconexionDuranteElEscaneo() async throws {

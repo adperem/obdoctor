@@ -31,6 +31,9 @@ struct RespuestaELMTests {
         ("CAN ERROR\r\r>", .errorBus),
         ("7E8 06 41 00 BE <DATA ERROR\r\r>", .errorBus),
         ("BUFFER FULL\r\r>", .bufferLleno),
+        ("7E8 10 14 49 02 01 BUFFER FULL\r\r>", .bufferLleno),
+        ("ERR94\r\r>", .errorBus),
+        ("BUS BUSY\r\r>", .errorBus),
         ("STOPPED\r\r>", .detenido),
         ("LV RESET\r\r>", .detenido),
         ("7E8 06 41 00 GZ\r\r>", .respuestaInvalida),
@@ -40,6 +43,11 @@ struct RespuestaELMTests {
         #expect(throws: esperado) {
             try RespuestaELM.lineasDeDatos(bruto, comandoEnviado: "0100")
         }
+    }
+
+    @Test func ignoraLosBytesNulosEspurios() throws {
+        let lineas = try RespuestaELM.lineasDeDatos("\07E8 03 41 0D\0 32\r\0\r>", comandoEnviado: "010D")
+        #expect(lineas == ["7E803410D32"])
     }
 
     @Test func rechazaRespuestasEnormes() {

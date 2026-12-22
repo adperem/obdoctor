@@ -27,3 +27,6 @@ __pycache__/
 *.p8
 *.p12
 *.mobileprovision
+
+# Documentos generados (scripts/documento_revision.py)
+salida/

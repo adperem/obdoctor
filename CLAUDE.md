@@ -37,7 +37,7 @@ No se puede compilar en este PC (Windows). Lo que sí corre aquí (Python 3.10 o
 - `python -I scripts/capturar_coche.py capturar --coche "<marca, modelo, motor y año>" --adaptador "<modelo>"`: lee un coche real por Wi-Fi, solo lectura, y guarda la captura en `capturas/` con el VIN sustituido. Si no puede asegurarlo, la deja en `capturas/brutas/`. `verificar` repasa las versionadas y `anonimizar` reintenta una bruta. Sus tests: `scripts/probar_capturar_coche.py`.
 - `python -I scripts/documento_revision.py`: documento para que alguien de taller revise las fichas, en `salida/` (no se versiona). Se regenera al cambiar fichas.
 
-En CI (`.github/workflows/ci.yml`): un trabajo en Ubuntu con las comprobaciones y los tests del script de captura, y otro en la imagen `macos-26` (la `xcode-27` se quedaba sin máquinas; antes de publicar hay que probar también con ella) con:
+En CI (`.github/workflows/ci.yml`): un trabajo en Ubuntu con las comprobaciones y los tests del script de captura, y otro en la imagen `macos-26-intel` (temporal, porque no había máquinas arm64; antes de publicar hay que volver a arm64 y probar también con `xcode-27`) con:
 - XcodeGen 2.49.0 descargado con su SHA-256 comprobado y `xcodegen generate`.
 - `swift test` de cada paquete de `Packages/`.
 - Resolución de paquetes y `verificar_dependencias.py --checkouts`.

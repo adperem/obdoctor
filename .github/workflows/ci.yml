@@ -40,9 +40,10 @@ jobs:
   ios:
     name: Compilación y tests (iOS)
     needs: privacidad
-    # Xcode 26 y simuladores de iOS 26, el mínimo de la app. La imagen xcode-27 se quedaba sin máquinas (2026-12-22).
-    # Antes de publicar hay que probar también con Xcode 27.
-    runs-on: macos-26
+    # Temporal: Intel, porque GitHub no tenía máquinas macOS arm64 libres, ni xcode-27 ni macos-26 (2026-12-22).
+    # Xcode 26 y simuladores de iOS 26, el mínimo de la app. Volver a arm64 cuando haya máquinas y, antes de
+    # publicar, probar también con Xcode 27.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

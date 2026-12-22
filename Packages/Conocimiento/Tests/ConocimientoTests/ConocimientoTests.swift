@@ -45,9 +45,9 @@ struct DatosIncluidosTests {
         #expect(explicacion.veredicto == Veredicto(gravedad: .media, conduccion: .conPrecaucion))
     }
 
-    /// Motor sobrecalentado y presión de aceite baja: seguir unos minutos puede romper el motor.
-    @Test(arguments: ["P0217", "P0524"])
-    func loQueRompeElMotorDicePararYa(codigo: String) {
+    /// Fuga de combustible (riesgo de incendio), motor sobrecalentado y presión de aceite baja.
+    @Test(arguments: ["P0093", "P0217", "P0524"])
+    func loMasPeligrosoDicePararYa(codigo: String) {
         #expect(base.explicacion(de: codigo).veredicto == Veredicto(gravedad: .critica, conduccion: .paraYa))
     }
 

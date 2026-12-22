@@ -168,6 +168,62 @@
       }
     },
     {
+      "codigo": "P0021",
+      "titulo": "El árbol de levas de admisión de la bancada 2 va demasiado adelantado",
+      "resumen": "Lo mismo que el P0011, en la otra mitad del motor (solo en motores en V o bóxer). El árbol de levas no se queda donde pide la centralita, casi siempre por el aceite o por la válvula que lo regula. El ralentí puede ir inestable y el motor puede calarse.",
+      "gravedad": "media",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Aceite bajo de nivel, sucio o de viscosidad incorrecta",
+        "Filtro de la válvula de control de aceite obstruido",
+        "Válvula de control de aceite atascada",
+        "Variador del árbol de levas gastado o agarrotado",
+        "Cadena de distribución gastada o mal montada tras una reparación"
+      ],
+      "que_revisar": [
+        "Nivel y estado del aceite",
+        "Si sale también el P0011: entonces la causa suele ser el aceite",
+        "Si se oye un traqueteo al arrancar en frío"
+      ],
+      "para_el_taller": "Tengo un P0021. Que miren el aceite y la válvula de la distribución variable antes de cambiar el variador.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "65e1515e685208b3"
+      }
+    },
+    {
+      "codigo": "P0022",
+      "titulo": "El árbol de levas de admisión de la bancada 2 va demasiado retrasado",
+      "resumen": "Lo mismo que el P0012, en la otra mitad del motor (solo en motores en V o bóxer). Suele faltar presión de aceite o fallar la válvula que lo regula. También puede ser la cadena estirada, y si salta puede romper el motor. Notarás menos fuerza.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Nivel o presión de aceite bajos, o aceite gastado",
+        "Válvula de control de aceite atascada u obstruida",
+        "Variador del árbol de levas agarrotado",
+        "Cadena de distribución estirada o que ha saltado un diente",
+        "Restos de desgaste en el circuito de aceite"
+      ],
+      "que_revisar": [
+        "Nivel y estado del aceite",
+        "Si se oye un traqueteo metálico al arrancar en frío",
+        "Si se enciende el testigo rojo del aceite, para y apaga el motor"
+      ],
+      "para_el_taller": "Tengo un P0022. Que miren la presión de aceite, la válvula de la distribución variable y la cadena, en ese orden.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "fef4909535d8a2e0"
+      }
+    },
+    {
       "codigo": "P0030",
       "titulo": "Fallo eléctrico en el calefactor de la sonda lambda delantera",
       "resumen": "La sonda de antes del catalizador lleva una resistencia que la calienta para que mida bien desde el arranque. En la bancada 1, la centralita no consigue controlarla. No suele notarse al conducir, pero en frío el motor contamina más.",
@@ -192,6 +248,33 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "1eb4bae442e5b968"
+      }
+    },
+    {
+      "codigo": "P0031",
+      "titulo": "El calefactor de la sonda lambda delantera recibe poca corriente",
+      "resumen": "La sonda de antes del catalizador lleva una resistencia que la calienta para que mida bien desde el arranque. En la bancada 1 le llega poca corriente o ninguna. En frío, el motor tarda más en ajustar la mezcla y contamina más.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Resistencia de la sonda fundida: hay que cambiar la sonda",
+        "Cable de alimentación cortado o fusible fundido",
+        "Cable de control cortado",
+        "Conector oxidado",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si salen códigos de varias sondas: puede ser un fusible común",
+        "El fusible de las sondas, si el manual dice cuál es"
+      ],
+      "para_el_taller": "Tengo un P0031. Que miren el fusible y el cableado antes de cambiar la sonda.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "cf63c49c64b106f8"
       }
     },
     {
@@ -221,6 +304,32 @@
       }
     },
     {
+      "codigo": "P0037",
+      "titulo": "El calefactor de la sonda lambda trasera recibe poca corriente",
+      "resumen": "La sonda de después del catalizador vigila que el catalizador trabaje bien. En la bancada 1, a la resistencia que la calienta le llega poca corriente o ninguna. No suele notarse al conducir, pero el coche no puede comprobar el catalizador.",
+      "gravedad": "baja",
+      "conduccion": "puedes_seguir",
+      "causas": [
+        "Resistencia de la sonda fundida, o su cable en cortocircuito",
+        "Alimentación cortada o fusible fundido",
+        "Conector oxidado",
+        "Fallo en la centralita o su software"
+      ],
+      "que_revisar": [
+        "Si salen códigos de varias sondas: puede ser un fusible común",
+        "El fusible de las sondas, si el manual dice cuál es"
+      ],
+      "para_el_taller": "Tengo un P0037. Que miren el fusible y el cableado antes de cambiar la sonda trasera.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "2f0523d22f88436e"
+      }
+    },
+    {
       "codigo": "P0045",
       "titulo": "Fallo eléctrico en el control del turbo",
       "resumen": "La centralita no consigue mover la pieza que regula la presión del turbo por un fallo eléctrico. Lo normal es que el turbo sople poco: el coche acelera peor o entra en modo de emergencia. En algún caso puede soplar de más, así que no aceleres a fondo.",
@@ -245,6 +354,34 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "668c2d8285d6b483"
+      }
+    },
+    {
+      "codigo": "P0068",
+      "titulo": "El aire que entra no cuadra con la posición de la mariposa",
+      "resumen": "La centralita compara el aire que entra al motor con lo abierta que está la mariposa, y no encajan. Suele entrar aire por otro sitio o estar sucia la mariposa. El ralentí puede ir inestable, y muchos coches entran en modo de emergencia con poca fuerza.",
+      "gravedad": "media",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Entrada de aire después de la mariposa: colector o manguitos",
+        "Mariposa sucia",
+        "Caudalímetro o sensor de presión que miden mal",
+        "Software de la centralita: puede haber una actualización",
+        "Distribución desajustada"
+      ],
+      "que_revisar": [
+        "Si se oye un silbido con el motor al ralentí",
+        "Si el pedal del freno está más duro de lo normal, no conduzcas: pide asistencia",
+        "Si se ha limpiado o cambiado la mariposa hace poco"
+      ],
+      "para_el_taller": "Tengo un P0068. Que busquen entradas de aire y limpien la mariposa antes de cambiar sensores.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "6f6b824586237d0c"
       }
     },
     {
@@ -303,6 +440,33 @@
       }
     },
     {
+      "codigo": "P0093",
+      "titulo": "Posible fuga grande de combustible",
+      "resumen": "La bomba trabaja al máximo y aun así no hay presión: el combustible se puede estar escapando. Si la fuga es hacia fuera, hay riesgo de incendio. Para en un sitio seguro, apaga el motor y aléjate del coche si huele a combustible. No vuelvas a arrancar.",
+      "gravedad": "critica",
+      "conduccion": "para_ya",
+      "causas": [
+        "Fuga en un tubo o una unión de alta presión",
+        "Inyector que devuelve demasiado combustible",
+        "Válvula de presión que no cierra",
+        "Bomba floja, que parece una fuga"
+      ],
+      "que_revisar": [
+        "Si huele a combustible o hay un charco debajo: no fumes ni acerques nada caliente, y llama a emergencias si hay humo",
+        "No toques los tubos: el combustible sale a mucha presión y puede atravesar la piel",
+        "Aunque no veas nada, no arranques: pide asistencia"
+      ],
+      "para_el_taller": "Tengo un P0093. Que busquen una fuga en el circuito de alta presión antes de volver a arrancar.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "640c32acd5bb8c21"
+      }
+    },
+    {
       "codigo": "P0101",
       "titulo": "El caudalímetro da una lectura que no cuadra",
       "resumen": "El caudalímetro mide el aire que entra al motor. Su lectura no encaja con lo que la centralita espera según las revoluciones y la carga. El coche puede ir peor, gastar más o entrar en modo de emergencia.",
@@ -353,6 +517,32 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "e092d521d7b9192e"
+      }
+    },
+    {
+      "codigo": "P0103",
+      "titulo": "La señal del caudalímetro es demasiado alta",
+      "resumen": "El caudalímetro mide el aire que entra al motor. Su señal pasa del máximo, casi siempre por un problema eléctrico. La centralita usa un valor calculado: el coche va con menos fuerza, puede gastar más y tener el ralentí inestable.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Cable de señal en contacto con corriente",
+        "Caudalímetro averiado",
+        "Interferencias de un cable que pasa cerca de las bobinas o de un relé",
+        "Agua en el conector o en el sensor"
+      ],
+      "que_revisar": [
+        "Que el conector del caudalímetro esté seco y bien encajado, con el motor apagado",
+        "Si se ha trabajado hace poco en esa zona del motor"
+      ],
+      "para_el_taller": "Tengo un P0103. Que revisen el cableado del caudalímetro antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "f5e17318e19e3f94"
       }
     },
     {
@@ -488,6 +678,33 @@
       }
     },
     {
+      "codigo": "P0116",
+      "titulo": "El sensor de temperatura del motor da una lectura que no cuadra",
+      "resumen": "La temperatura que marca el sensor no es creíble. Lo más habitual es que marque más calor del real cuando el motor está frío. Muchas veces no se nota, aunque puede costarle arrancar en frío o gastar más. Mientras dure, no te fíes del todo de la aguja.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Sensor envejecido que marca de más",
+        "Óxido o mal contacto en el conector",
+        "Un calentador de motor que la centralita no ha tenido en cuenta",
+        "Sensor de temperatura del aire que mide mal",
+        "Software de la centralita"
+      ],
+      "que_revisar": [
+        "Con el motor frío, el nivel del refrigerante",
+        "Si ves vapor o hueles a refrigerante, para y apaga el motor"
+      ],
+      "para_el_taller": "Tengo un P0116. Que comparen la lectura del sensor con la temperatura real antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "d27bccdc86b1c340"
+      }
+    },
+    {
       "codigo": "P0117",
       "titulo": "El sensor de temperatura del motor marca un calor imposible",
       "resumen": "La centralita recibe una temperatura del motor demasiado alta para ser real: la señal del sensor está en cortocircuito. El ventilador puede funcionar siempre y costarle arrancar en frío. Lo importante: mientras falle, no puedes fiarte de la aguja de temperatura.",
@@ -596,6 +813,32 @@
       }
     },
     {
+      "codigo": "P0123",
+      "titulo": "La señal de posición de la mariposa es demasiado alta",
+      "resumen": "La centralita no recibe bien la posición de la mariposa, que regula el aire que entra al motor. Suele ser el cable o el conector. Muchos coches entran en modo de emergencia: poca fuerza, ralentí alto y retraso al acelerar.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Cable de masa del sensor cortado o con mal contacto",
+        "Cable de señal en contacto con corriente",
+        "Sensor o cuerpo de mariposa averiado",
+        "Humedad u óxido en el conector"
+      ],
+      "que_revisar": [
+        "Si el coche casi no responde al acelerador, no entres en vías rápidas",
+        "Si salen códigos de varios sensores a la vez: puede ser una masa común"
+      ],
+      "para_el_taller": "Tengo un P0123. Que revisen el conector y el cableado de la mariposa antes de cambiarla.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "e382e4c0d2383299"
+      }
+    },
+    {
       "codigo": "P0128",
       "titulo": "El motor tarda demasiado en coger temperatura",
       "resumen": "El motor no llega a su temperatura de trabajo en el tiempo esperado. Casi siempre es el termostato, que se queda abierto. Gasta algo más y la calefacción calienta poco, pero no suele ser urgente.",
@@ -675,6 +918,33 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "72d320cd0fa476ce"
+      }
+    },
+    {
+      "codigo": "P0132",
+      "titulo": "La sonda lambda delantera da una señal demasiado alta",
+      "resumen": "La sonda de antes del catalizador da más tensión de la que puede dar una sonda sana. En la bancada 1 suele haber un cable en contacto con otro. El motor deja de ajustar la mezcla: gasta y contamina más, y puede oler a gasolina.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Cable de la sonda en contacto con corriente, a menudo derretido o pelado",
+        "Sonda averiada por dentro",
+        "Cable cortado o con mal contacto",
+        "Humedad u óxido en el conector",
+        "Sonda contaminada por silicona, refrigerante o aceite"
+      ],
+      "que_revisar": [
+        "Si sale también el P0138: el cableado de las dos sondas puede tocarse",
+        "Si huele a gasolina o sale humo negro: díselo al taller y no lo dejes"
+      ],
+      "para_el_taller": "Tengo un P0132. Que revisen el cable de la sonda antes de cambiarla.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "95894ef0ef50f473"
       }
     },
     {
@@ -998,6 +1268,32 @@
       }
     },
     {
+      "codigo": "P0190",
+      "titulo": "Fallo en el sensor de presión de combustible",
+      "resumen": "En los diésel y en los gasolina de inyección directa, este sensor mide la presión con la que el combustible llega a los inyectores. Falla su circuito, muchas veces por óxido en el conector. El coche limita la fuerza, puede calarse y a veces no arranca hasta pasado un rato.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Conector oxidado o con agua",
+        "Sensor de presión averiado",
+        "Cable dañado por calor o por roce",
+        "Alimentación del sensor en mal estado"
+      ],
+      "que_revisar": [
+        "Si se ha calado o no ha arrancado alguna vez",
+        "Si huele a combustible o hay manchas debajo, no arranques: pide asistencia"
+      ],
+      "para_el_taller": "Tengo un P0190. Que revisen el conector del sensor antes de cambiarlo. El circuito de alta no se toca en casa.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "983fa082634889a8"
+      }
+    },
+    {
       "codigo": "P0191",
       "titulo": "El sensor de presión de combustible da datos que no cuadran",
       "resumen": "En los diésel y en los gasolina de inyección directa, este sensor mide la presión con la que el combustible llega a los inyectores. Su lectura no es creíble. El coche suele limitar la fuerza y puede costarle arrancar o calarse.",
@@ -1023,6 +1319,33 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "91aa8d248b62d981"
+      }
+    },
+    {
+      "codigo": "P0193",
+      "titulo": "La señal del sensor de presión de combustible es demasiado alta",
+      "resumen": "En los diésel y en los gasolina de inyección directa, este sensor mide la presión con la que el combustible llega a los inyectores. Su señal pasa del máximo, casi siempre por un problema eléctrico. El coche limita la fuerza y puede costarle arrancar o calarse.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Cable de masa del sensor cortado o con mal contacto",
+        "Cable de señal cortado o en contacto con corriente",
+        "Conector oxidado",
+        "Sensor averiado",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si se ha calado alguna vez",
+        "Si huele a combustible o hay manchas debajo, no arranques: pide asistencia"
+      ],
+      "para_el_taller": "Tengo un P0193. Que revisen la masa y el conector del sensor antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "a35365ba0a0cfe05"
       }
     },
     {
@@ -1547,6 +1870,32 @@
       }
     },
     {
+      "codigo": "P0328",
+      "titulo": "La señal del sensor de picado es demasiado alta",
+      "resumen": "Este sensor escucha el motor para detectar el picado, una combustión a destiempo que puede dañarlo. Su señal pasa del máximo por un problema eléctrico, y la centralita retrasa el encendido para protegerlo. El coche va con menos fuerza y gasta más.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Cable del sensor en contacto con corriente",
+        "Humedad u óxido en el conector",
+        "Sensor de picado averiado",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Hasta que lo miren, acelera suave y evita ir muy cargado",
+        "Si se oye un tintineo metálico al acelerar: llévalo cuanto antes"
+      ],
+      "para_el_taller": "Tengo un P0328. Que revisen el cable y el conector del sensor antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "8cde559d5f91e7a0"
+      }
+    },
+    {
       "codigo": "P0335",
       "titulo": "Fallo en el sensor del cigüeñal",
       "resumen": "La centralita no recibe bien la señal del sensor que le dice en qué posición está el cigüeñal. Sin esa señal el motor puede pararse de golpe o no arrancar.",
@@ -1765,6 +2114,33 @@
       }
     },
     {
+      "codigo": "P0365",
+      "titulo": "Fallo en el sensor del árbol de levas de escape",
+      "resumen": "La centralita no recibe bien la señal del árbol de levas de escape de la bancada 1. El motor suele seguir funcionando, pero tarda más en arrancar, pierde algo de fuerza y puede ir mal al ralentí.",
+      "gravedad": "media",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Sensor del árbol de levas de escape averiado",
+        "Conector o cable cortado u oxidado",
+        "Aceite en el conector por una junta del sensor",
+        "Rueda fónica del árbol de levas dañada o suelta",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si le cuesta más arrancar que antes",
+        "Si salen también códigos del cigüeñal o del otro árbol de levas"
+      ],
+      "para_el_taller": "Tengo un P0365. Que revisen el conector y el cableado, y comprueben la sincronización, antes de cambiar el sensor.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "5d79e0ef4d4d8e45"
+      }
+    },
+    {
       "codigo": "P0380",
       "titulo": "Fallo en los calentadores de arranque",
       "resumen": "Los calentadores ayudan a arrancar un diésel en frío. Uno o varios no funcionan, o falla el módulo que los controla. Con frío le costará arrancar y puede echar humo blanco los primeros minutos. Un día de mucho frío puede no arrancar.",
@@ -1788,6 +2164,32 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "df929b91dee51e53"
+      }
+    },
+    {
+      "codigo": "P0400",
+      "titulo": "El caudal de la válvula EGR no es correcto",
+      "resumen": "La válvula EGR devuelve parte de los gases de escape a la admisión para contaminar menos. No pasa la cantidad que debería, casi siempre por carbonilla. Según el caso, el motor puede ir mal al ralentí o picar al acelerar.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Conductos o válvula EGR llenos de carbonilla",
+        "Válvula EGR agarrotada o averiada",
+        "Fuga en la admisión o en el tubo de la EGR",
+        "Caudalímetro o sensor de presión que mide mal"
+      ],
+      "que_revisar": [
+        "Si haces sobre todo trayectos cortos por ciudad",
+        "Si suena a picado al acelerar: acelera suave y no tardes en llevarlo"
+      ],
+      "para_el_taller": "Tengo un P0400. Que limpien la EGR y sus conductos antes de cambiarla.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "bd60bcbf4eb8e0a4"
       }
     },
     {
@@ -2046,6 +2448,32 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "dccfa50a101db6bc"
+      }
+    },
+    {
+      "codigo": "P0440",
+      "titulo": "Fallo en el sistema de vapores de gasolina",
+      "resumen": "El coche guarda los vapores de gasolina del depósito para que no salgan al aire y los quema poco a poco. Algo falla en ese circuito: muchas veces es el tapón del depósito. No afecta a la conducción.",
+      "gravedad": "baja",
+      "conduccion": "puedes_seguir",
+      "causas": [
+        "Tapón del depósito flojo, gastado o que no es el suyo",
+        "Válvula de purga que no cierra bien",
+        "Manguitos, filtro de vapores o válvula de ventilación con fugas",
+        "Software de la centralita"
+      ],
+      "que_revisar": [
+        "Que el tapón del depósito cierre hasta hacer clic y su junta esté entera",
+        "Si huele mucho a gasolina, no lo dejes: llévalo al taller"
+      ],
+      "para_el_taller": "Tengo un P0440. Si el tapón está bien, que hagan una prueba de humo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "7e14beab5bc37664"
       }
     },
     {
@@ -2500,6 +2928,32 @@
       }
     },
     {
+      "codigo": "P0605",
+      "titulo": "El programa de una centralita tiene errores",
+      "resumen": "Una centralita ha encontrado datos dañados en la memoria donde guarda su programa. Puede costarle arrancar, ir con menos fuerza o dejar el cambio automático en una marcha. A menudo se arregla reprogramándola, sin cambiar la pieza.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Reprogramación interrumpida",
+        "Memoria de la centralita averiada",
+        "Software con errores: puede haber una actualización",
+        "Tensión baja, o mala alimentación o masa"
+      ],
+      "que_revisar": [
+        "Si el coche lleva una reprogramación: díselo al taller",
+        "Si la batería es vieja o se ha descargado hace poco"
+      ],
+      "para_el_taller": "Tengo un P0605. Que me digan qué centralita lo da y prueben a reprogramarla antes de cambiarla.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "afb278d983578fd6"
+      }
+    },
+    {
       "codigo": "P0606",
       "titulo": "La centralita ha detectado un fallo interno",
       "resumen": "Una centralita ha fallado sus propias comprobaciones. Por seguridad puede limitar la potencia o las revoluciones, y alguna vez el motor se cala o no arranca. No siempre hay que cambiarla: puede ser su software o una tensión baja.",
@@ -2683,6 +3137,33 @@
       }
     },
     {
+      "codigo": "P0685",
+      "titulo": "Fallo en el relé que alimenta la centralita del motor",
+      "resumen": "Un relé da corriente a la centralita del motor, y su control falla. Si el relé se corta, el motor se para o no arranca. Puede ir y venir, así que no te fíes si vuelve a arrancar.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Cable o conector del relé cortado u oxidado",
+        "Relé averiado o mal encajado",
+        "Falta alimentación: fusible",
+        "Batería floja",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si se ha parado en marcha alguna vez: mejor llévalo en grúa",
+        "Si la batería es vieja o se ha descargado hace poco"
+      ],
+      "para_el_taller": "Tengo un P0685. Que comprueben el relé principal, su base y el cableado antes de cambiar la centralita.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "b54c1b743b6e7b38"
+      }
+    },
+    {
       "codigo": "P0700",
       "titulo": "La caja de cambios avisa de un fallo",
       "resumen": "Es un aviso, no la avería: la centralita del cambio automático ha guardado un fallo suyo y pide encender el testigo. El fallo real está en esa centralita y muchos lectores no llegan a ella. Puede que no notes nada, o que cambie a golpes o se quede en una marcha.",
@@ -2736,6 +3217,33 @@
       }
     },
     {
+      "codigo": "P0720",
+      "titulo": "Fallo en el sensor de velocidad de salida del cambio",
+      "resumen": "El cambio automático usa este sensor para elegir la marcha, y no recibe bien su señal. Puede cambiar a golpes o quedarse en una sola marcha. En muchos coches también falla el velocímetro y deja de funcionar el control de crucero.",
+      "gravedad": "media",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Sensor de velocidad averiado",
+        "Conector o cable oxidado, pelado o con un pin suelto",
+        "Virutas de metal en el sensor o rueda dentada dañada",
+        "Fallo en la centralita del cambio"
+      ],
+      "que_revisar": [
+        "Si el velocímetro funciona",
+        "Si cambia a golpes o se queda en una marcha",
+        "Cuándo se cambió el aceite del cambio"
+      ],
+      "para_el_taller": "Tengo un P0720. Que revisen el sensor y su conector antes de abrir el cambio.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "f12db22ea28ff74e"
+      }
+    },
+    {
       "codigo": "P0730",
       "titulo": "El cambio automático no lleva la marcha que debería",
       "resumen": "La relación entre lo que gira el motor y lo que giran las ruedas no es la correcta: algo patina o no engrana. Notarás que el motor se revoluciona sin que el coche avance igual, o que faltan marchas. Seguir así desgasta más el cambio.",
@@ -2760,6 +3268,33 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "16db51dff3293515"
+      }
+    },
+    {
+      "codigo": "P0740",
+      "titulo": "Fallo eléctrico en el bloqueo del convertidor del cambio",
+      "resumen": "A velocidad constante, el cambio automático bloquea el convertidor para no perder fuerza. La válvula que lo hace tiene un fallo eléctrico y deja de bloquearse. En carretera el motor va algo más revolucionado, gasta más y el aceite del cambio se calienta más.",
+      "gravedad": "media",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Cable o conector del cambio cortado u oxidado",
+        "Electroválvula del convertidor averiada",
+        "Cableado interno del cambio",
+        "Fallo en la centralita del cambio",
+        "En algún modelo, convertidor que patina o software"
+      ],
+      "que_revisar": [
+        "Si en carretera el motor va más revolucionado que antes",
+        "Hasta el taller, evita remolques y puertos"
+      ],
+      "para_el_taller": "Tengo un P0740. Que revisen el conector y la electroválvula antes de cambiar el convertidor.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "7c95b53fe014c9dc"
       }
     },
     {
@@ -2895,6 +3430,34 @@
       }
     },
     {
+      "codigo": "P20E8",
+      "titulo": "El sistema de AdBlue no tiene presión suficiente",
+      "resumen": "Una bomba manda el AdBlue a presión hasta el escape para limpiar los gases. No consigue la presión necesaria, así que no se inyecta bien. En muchos coches empieza una cuenta atrás que acaba limitando la velocidad o impidiendo arrancar.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Aire en los tubos, por ejemplo tras mucho tiempo parado",
+        "Filtro, tubo o ventilación del depósito obstruidos",
+        "Fuga en un tubo, un conector o el inyector de AdBlue",
+        "Bomba de AdBlue gastada o cristalizada",
+        "Depósito vacío o AdBlue congelado"
+      ],
+      "que_revisar": [
+        "El nivel de AdBlue",
+        "Los kilómetros que quedan, si el cuadro los muestra",
+        "Si hay restos blancos secos cerca del depósito o de los tubos: es AdBlue que se ha salido"
+      ],
+      "para_el_taller": "Tengo un P20E8. Que busquen fugas y obstrucciones antes de cambiar la bomba de AdBlue.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "533a20e79fc87bf9"
+      }
+    },
+    {
       "codigo": "P20EE",
       "titulo": "El sistema de AdBlue no limpia bien los gases",
       "resumen": "El catalizador que usa AdBlue elimina menos óxidos de nitrógeno de los que debe. Puede ser el líquido, el inyector que lo dosifica o un sensor, y no siempre el catalizador. En algunos coches empieza una cuenta atrás que acaba limitando la velocidad.",
@@ -3001,6 +3564,33 @@
       }
     },
     {
+      "codigo": "P2177",
+      "titulo": "La mezcla va pobre al acelerar en la bancada 1",
+      "resumen": "Fuera del ralentí, la centralita tiene que añadir más combustible del normal. Suele llegar poca gasolina cuando el motor la pide, o el caudalímetro mide de menos. El coche puede dudar o quedarse corto de fuerza al acelerar.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Presión de combustible baja: bomba floja o filtro obstruido",
+        "Caudalímetro sucio o que mide de menos",
+        "Fuga de aire después del caudalímetro, a menudo en los manguitos del turbo",
+        "Software o cable de la sonda, en algún modelo"
+      ],
+      "que_revisar": [
+        "Si pierde fuerza al subir cuestas o adelantar: evita forzarlo",
+        "Manguitos de admisión y del turbo",
+        "Cuándo se cambió el filtro de combustible"
+      ],
+      "para_el_taller": "Tengo un P2177. Que midan la presión de combustible en carga y limpien el caudalímetro.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "2a6e52b7ef6b9b87"
+      }
+    },
+    {
       "codigo": "P2187",
       "titulo": "La mezcla va pobre al ralentí en la bancada 1",
       "resumen": "Con el motor al ralentí, la centralita tiene que añadir más combustible del normal. Suele entrar aire por donde no toca, a menudo por la ventilación del cárter. El ralentí puede ir inestable.",
@@ -3027,6 +3617,32 @@
       }
     },
     {
+      "codigo": "P2188",
+      "titulo": "La mezcla va rica al ralentí en la bancada 1",
+      "resumen": "Con el motor al ralentí, la centralita tiene que quitar más combustible del normal. Le llega gasolina de más por algún sitio. El ralentí puede ir irregular y puede oler a gasolina. Si dura, el catalizador se estropea.",
+      "gravedad": "media",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Inyector que gotea o presión de combustible demasiado alta",
+        "Vapores de la válvula de purga o gasolina en el aceite",
+        "Caudalímetro o sensor de presión que mide mal"
+      ],
+      "que_revisar": [
+        "Si huele a gasolina o sale humo negro",
+        "El nivel de aceite: si pasa del máximo, puede haber gasolina en el aceite",
+        "Si se ha cambiado hace poco el filtro de aire o su caja"
+      ],
+      "para_el_taller": "Tengo un P2188. Que miren la válvula de purga, los inyectores y la presión de combustible.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "dc80435981c7c599"
+      }
+    },
+    {
       "codigo": "P2195",
       "titulo": "La sonda lambda delantera marca siempre mezcla pobre",
       "resumen": "La sonda de antes del catalizador le dice a la centralita si la mezcla va rica o pobre. La de la bancada 1 marca siempre pobre, y la centralita no se lo cree. Como la mezcla se ajusta con ese dato, el motor puede gastar más o ir irregular.",
@@ -3049,6 +3665,57 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "47942c764a5702f4"
+      }
+    },
+    {
+      "codigo": "P2196",
+      "titulo": "La sonda lambda delantera marca siempre mezcla rica",
+      "resumen": "La sonda de antes del catalizador le dice a la centralita si la mezcla va rica o pobre. La de la bancada 1 marca siempre rica, y la centralita no se lo cree. Como quita gasolina por ese dato, el coche puede dudar al acelerar.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Sonda envejecida o contaminada",
+        "Cable de la sonda en cortocircuito"
+      ],
+      "que_revisar": [
+        "Si sale también el P0172: puede que la mezcla vaya rica de verdad",
+        "Si huele a gasolina o sale humo negro: díselo al taller y no lo dejes"
+      ],
+      "para_el_taller": "Tengo un P2196. Que descarten una mezcla rica real y revisen el cable antes de cambiar la sonda.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "fa14b95140180b05"
+      }
+    },
+    {
+      "codigo": "P2262",
+      "titulo": "El turbo no da presión",
+      "resumen": "La centralita no ve ninguna presión del turbo o del compresor, y el problema parece mecánico. Lo más habitual es un manguito que se ha soltado, pero también puede ser el propio turbo. El coche va con muy poca fuerza. No lo fuerces.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Manguito de admisión o del turbo suelto o rajado",
+        "Válvula de descarga atascada abierta o con la varilla rota",
+        "Turbo o compresor dañado",
+        "Sensor de presión o su tubo obstruido o suelto"
+      ],
+      "que_revisar": [
+        "Manguitos entre el filtro de aire, el turbo y la admisión, con el motor apagado y frío",
+        "Si echa humo azul o suena un chirrido metálico, para, apaga el motor y pide asistencia",
+        "El nivel de aceite"
+      ],
+      "para_el_taller": "Tengo un P2262. Que revisen los manguitos y la válvula de descarga antes de cambiar el turbo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "9c1373316e8900ff"
       }
     },
     {
@@ -3132,6 +3799,31 @@
       }
     },
     {
+      "codigo": "P244A",
+      "titulo": "El filtro de partículas da menos presión de la esperada",
+      "resumen": "La diferencia de presión entre la entrada y la salida del filtro de partículas es demasiado baja. Lo más habitual es un tubo del sensor suelto u obstruido, y no el filtro. Con ese dato falso, el coche puede dejar de limpiar el filtro.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Tubo del sensor suelto, rajado u obstruido",
+        "Sensor de presión que mide de menos",
+        "Filtro agrietado, fundido o quitado"
+      ],
+      "que_revisar": [
+        "Si sale humo negro por el escape: el filtro puede estar roto",
+        "Si has comprado el coche hace poco: pide que comprueben que el filtro sigue puesto"
+      ],
+      "para_el_taller": "Tengo un P244A. Que revisen los tubos y el sensor de presión antes de cambiar el filtro.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "68552e20ff37e808"
+      }
+    },
+    {
       "codigo": "P2452",
       "titulo": "Fallo en el sensor de presión del filtro de partículas",
       "resumen": "Este sensor le dice a la centralita lo lleno que está el filtro de partículas. Marca presión cuando no debería haberla, así que sus datos no valen. El coche puede limpiar el filtro demasiado pronto, demasiado tarde o no hacerlo.",
@@ -3207,6 +3899,32 @@
       }
     },
     {
+      "codigo": "P2458",
+      "titulo": "La limpieza del filtro de partículas dura demasiado",
+      "resumen": "El coche quema el hollín del filtro de partículas cada cierto tiempo, y esta vez ha tardado más de la cuenta. Suele pasar por hacer trayectos cortos que cortan la limpieza. Si se repite, el filtro se acaba llenando.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Software de la centralita: puede haber una actualización",
+        "Trayectos cortos que no dejan terminar la limpieza",
+        "Catalizador de oxidación gastado, que no calienta lo suficiente"
+      ],
+      "que_revisar": [
+        "Si haces sobre todo trayectos cortos",
+        "Si el ventilador sigue en marcha al apagar el coche: puede que hayas cortado una limpieza",
+        "El nivel de aceite: si pasa del máximo, no arranques y pide asistencia"
+      ],
+      "para_el_taller": "Tengo un P2458. Que miren si hay actualización y por qué no termina la regeneración.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "f24e75dfc6ea3ab1"
+      }
+    },
+    {
       "codigo": "P2459",
       "titulo": "El filtro de partículas se limpia demasiado a menudo",
       "resumen": "El coche quema el hollín del filtro de partículas cada cierto tiempo. Lo está haciendo con demasiada frecuencia. Gasta más y parte del gasóleo puede acabar en el aceite, que pierde calidad y sube de nivel. No lo dejes: a la larga puede dañar el motor.",
@@ -3258,6 +3976,33 @@
       }
     },
     {
+      "codigo": "U0073",
+      "titulo": "Las centralitas del coche no se comunican bien",
+      "resumen": "Las centralitas del coche hablan entre sí por unos cables comunes, y esa red se ha cortado al menos un momento. Pueden encenderse varios testigos a la vez, fallar el cuadro o quedarse el cambio automático en una marcha.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Cables de comunicación pelados o en cortocircuito",
+        "Mala masa de alguna centralita",
+        "Pin suelto en un conector, por ejemplo el del cambio",
+        "Resistencia final de la red averiada"
+      ],
+      "que_revisar": [
+        "Qué testigos se han encendido y si ha sido a la vez",
+        "Si se ha instalado hace poco una radio, una alarma u otro accesorio",
+        "Si fallan los frenos, la dirección o las luces, no conduzcas: pide asistencia"
+      ],
+      "para_el_taller": "Tengo un U0073. Que revisen los cables de comunicación y las masas antes de cambiar centralitas.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "7f8faee65ed32eb6"
+      }
+    },
+    {
       "codigo": "U0100",
       "titulo": "No hay comunicación con la centralita del motor",
       "resumen": "Otra centralita del coche ha dejado de recibir datos de la del motor. Puede ser un fallo de alimentación, un cable o una batería floja. El motor puede calarse o no arrancar, el cambio automático quedarse en una marcha y el cuadro dejar de marcar.",
@@ -3281,6 +4026,32 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "13843b332ce15034"
+      }
+    },
+    {
+      "codigo": "U0101",
+      "titulo": "No hay comunicación con la centralita del cambio",
+      "resumen": "Las demás centralitas han dejado de recibir datos de la del cambio automático. El cambio puede quedarse en una sola marcha y el cuadro no mostrar cuál llevas. Conduce suave y directo al taller.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "La centralita del cambio no recibe corriente o masa: fusible, relé o conector",
+        "Pines flojos u oxidados en el conector del cambio",
+        "Cables de comunicación pelados o cortados",
+        "Avería de la centralita del cambio"
+      ],
+      "que_revisar": [
+        "Si el coche se queda en una marcha o no engrana, pide asistencia",
+        "Al aparcar, pon siempre el freno de mano: la P puede no haber entrado"
+      ],
+      "para_el_taller": "Tengo un U0101. Que comprueben la alimentación y el conector del cambio antes de cambiar la centralita.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "38bc2d64d916deaa"
       }
     },
     {
@@ -3309,6 +4080,34 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "dddb36219412b1b3"
+      }
+    },
+    {
+      "codigo": "U0140",
+      "titulo": "No hay comunicación con la centralita de la carrocería",
+      "resumen": "Esta centralita controla las luces, los limpiaparabrisas y los cierres, y otras han dejado de recibir sus datos. A veces es un aviso antiguo por una batería floja. Antes de circular, comprueba que las luces y los limpiaparabrisas funcionan.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Fusible, alimentación o masa de la centralita de carrocería",
+        "Cable de comunicación pelado, o conector flojo o mojado",
+        "Batería floja, o un arranque con pinzas",
+        "Software o configuración sin actualizar",
+        "Avería de la centralita de carrocería"
+      ],
+      "que_revisar": [
+        "Luces de cruce, de freno e intermitentes: si fallan, no circules",
+        "Los limpiaparabrisas, sobre todo si llueve",
+        "Si se ha cambiado la batería o se ha arrancado con pinzas hace poco"
+      ],
+      "para_el_taller": "Tengo un U0140. Que comprueben la alimentación y el conector de la centralita de carrocería, y si hay humedad.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "7741fc14f646008e"
       }
     }
   ]

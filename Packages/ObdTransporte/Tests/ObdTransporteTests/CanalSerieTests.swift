@@ -29,7 +29,7 @@ struct CanalSerieTests {
         _ = try await escaner.conectar()
         let codigos = try await escaner.escanear().codigosBorrables
         try await escaner.borrarCodigos(ConfirmacionBorrado(momento: Date(), codigosMostrados: codigos))
-        #expect(await enlace.escrituras.suffix(2) == ["010C\r", "04\r"])
+        #expect(await enlace.escrituras.suffix(3) == ["010C\r", "010D\r", "04\r"])
         let despues = try await escaner.escanear()
         #expect(despues.codigosBorrables.isEmpty)
     }

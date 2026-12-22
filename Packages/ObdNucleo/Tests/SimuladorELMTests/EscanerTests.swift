@@ -233,7 +233,7 @@ struct EscanerTests {
         let confirmacion = ConfirmacionBorrado(
             momento: EscanerTests.ahora,
             codigosMostrados: [try #require(CodigoAveria(texto: "P0420"))],
-            motorParadoConfirmado: dichoPorElUsuario
+            paradoConfirmado: dichoPorElUsuario
         )
         await #expect(throws: ErrorEscaner.motorEnMarcha) {
             try await escaner.borrarCodigos(confirmacion)
@@ -260,22 +260,46 @@ struct EscanerTests {
         #expect(!recibidos.contains("04"))
     }
 
-    @Test func sinRevolucionesSoloSeBorraSiElUsuarioDiceQueEstaParado() async throws {
-        var coche = CocheSimulado.gasolinaConP0420
-        coche.centralitas[0].pids[0x0C] = nil
+    /// Un híbrido en eléctrico: 0 rpm y el coche en marcha.
+    @Test(arguments: [false, true])
+    func enMovimientoNoSeBorra(dichoPorElUsuario: Bool) async throws {
+        var coche = CocheSimulado.gasolinaConP0420.conMotorParado()
+        coche.centralitas[0].pids[0x0D] = [0x1E]
+        let canal = CanalSimulado(coche: coche)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let confirmacion = ConfirmacionBorrado(
+            momento: EscanerTests.ahora,
+            codigosMostrados: [try #require(CodigoAveria(texto: "P0420"))],
+            paradoConfirmado: dichoPorElUsuario
+        )
+        await #expect(throws: ErrorEscaner.cocheEnMovimiento) {
+            try await escaner.borrarCodigos(confirmacion)
+        }
+        let recibidos = await canal.comandosRecibidos
+        #expect(!recibidos.contains("04"))
+    }
+
+    /// Sin revoluciones (0C) o sin velocidad (0D).
+    @Test(arguments: [UInt8(0x0C), 0x0D])
+    func siFaltaUnDatoSoloSeBorraSiElUsuarioDiceQueEstaParado(pid: UInt8) async throws {
+        var coche = CocheSimulado.gasolinaConP0420.conMotorParado()
+        for indice in coche.centralitas.indices {
+            coche.centralitas[indice].pids[pid] = nil
+        }
         let canal = CanalSimulado(coche: coche)
         let escaner = crearEscaner(canal)
         _ = try await escaner.conectar()
         let codigo = try #require(CodigoAveria(texto: "P0420"))
 
-        await #expect(throws: ErrorEscaner.motorSinComprobar) {
+        await #expect(throws: ErrorEscaner.paradaSinComprobar) {
             try await escaner.borrarCodigos(ConfirmacionBorrado(momento: EscanerTests.ahora, codigosMostrados: [codigo]))
         }
         var recibidos = await canal.comandosRecibidos
         #expect(!recibidos.contains("04"))
 
         try await escaner.borrarCodigos(
-            ConfirmacionBorrado(momento: EscanerTests.ahora, codigosMostrados: [codigo], motorParadoConfirmado: true)
+            ConfirmacionBorrado(momento: EscanerTests.ahora, codigosMostrados: [codigo], paradoConfirmado: true)
         )
         recibidos = await canal.comandosRecibidos
         #expect(recibidos.filter { $0 == "04" }.count == 1)
@@ -284,7 +308,7 @@ struct EscanerTests {
     /// Leer las revoluciones puede tardar: la confirmación se vuelve a comprobar al enviar el borrado.
     @Test func laConfirmacionQueCaducaMientrasSeCompruebaElMotorNoSale() async throws {
         let canal = CanalSimulado(coche: CocheSimulado.gasolinaConP0420.conMotorParado())
-        // Cada consulta avanza 40 s: vale al empezar (0 s) y ha caducado al enviar el 04 (80 s).
+        // Cada consulta avanza 40 s: vale al empezar (0 s) y ha caducado al enviar el 04 (120 s).
         let reloj = RelojQueAvanza(desde: EscanerTests.ahora, paso: 40)
         let escaner = Escaner(canal: canal, reloj: { reloj.consultar() })
         _ = try await escaner.conectar()
@@ -296,7 +320,7 @@ struct EscanerTests {
             try await escaner.borrarCodigos(confirmacion)
         }
         let recibidos = await canal.comandosRecibidos
-        #expect(recibidos.last == "010C")
+        #expect(recibidos.last == "010D")
         #expect(!recibidos.contains("04"))
     }
 

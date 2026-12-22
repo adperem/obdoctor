@@ -55,8 +55,10 @@ public enum ErrorEscaner: Error, Equatable, Sendable {
     case borradoSinRespuesta
     /// El coche da revoluciones: no se borra con el motor en marcha (ADR-0020).
     case motorEnMarcha
-    /// El coche no da las revoluciones y el usuario no ha confirmado que el motor está parado.
-    case motorSinComprobar
+    /// El coche se mueve: un híbrido en eléctrico circula con 0 rpm.
+    case cocheEnMovimiento
+    /// El coche no da las revoluciones o la velocidad, y el usuario no ha confirmado que está parado.
+    case paradaSinComprobar
 }
 
 /// Tiempos de espera y reintentos. Los valores por defecto dejan margen a los clones lentos y a la
@@ -162,7 +164,7 @@ public actor Escaner {
         )
     }
 
-    /// Borra los códigos (servicio 04) con el motor parado. Sin reintentos: un borrado no se repite a ciegas.
+    /// Borra los códigos (servicio 04) con el coche quieto y el motor parado. Sin reintentos: no se repite a ciegas.
     public func borrarCodigos(_ confirmacion: ConfirmacionBorrado) async throws(ErrorEscaner) {
         guard let protocolo = informacion?.protocolo else { throw ErrorEscaner.sinConectar }
         // Una confirmación que no vale se rechaza sin hablar con el coche. Al enviar se comprueba otra vez.
@@ -172,10 +174,12 @@ public actor Escaner {
             throw ErrorEscaner.listaBlanca(error)
         }
         // Justo antes de borrar, y no con el dato del último escaneo: el motor puede haber arrancado después.
-        if let revoluciones = try await revolucionesMaximas(protocolo) {
-            guard revoluciones == 0 else { throw ErrorEscaner.motorEnMarcha }
-        } else if !confirmacion.motorParadoConfirmado {
-            throw ErrorEscaner.motorSinComprobar
+        let revoluciones = try await maximo(pid: 0x0C, protocolo, DecodificadorPID.revoluciones)
+        if let revoluciones, revoluciones > 0 { throw ErrorEscaner.motorEnMarcha }
+        let velocidad = try await maximo(pid: 0x0D, protocolo, DecodificadorPID.velocidad)
+        if let velocidad, velocidad > 0 { throw ErrorEscaner.cocheEnMovimiento }
+        if revoluciones == nil || velocidad == nil, !confirmacion.paradoConfirmado {
+            throw ErrorEscaner.paradaSinComprobar
         }
         switch try await lineas(.borrarCodigos(confirmacion), tiempo: tiempos.peticion, reintentos: 0) {
         case .success(let lineasDatos):
@@ -228,17 +232,20 @@ public actor Escaner {
         return nil
     }
 
-    /// PID 0C: las revoluciones más altas que da cualquier centralita. Nil si ninguna las da.
-    private func revolucionesMaximas(_ protocolo: Protocolo) async throws(ErrorEscaner) -> Double? {
-        guard let mensajes = try await pedir(.datosActuales(pid: 0x0C), protocolo) else { return nil }
-        var maximo: Double?
+    /// El valor más alto que da cualquier centralita para un PID. Nil si ninguna lo da.
+    private func maximo<Valor: Comparable>(
+        pid: UInt8,
+        _ protocolo: Protocolo,
+        _ decodificar: ([UInt8]) throws(ErrorRespuesta) -> Valor
+    ) async throws(ErrorEscaner) -> Valor? {
+        guard let mensajes = try await pedir(.datosActuales(pid: pid), protocolo) else { return nil }
+        var valores: [Valor] = []
         for mensaje in mensajes {
-            if let datos = try? DecodificadorPID.datos(mensaje, pid: 0x0C),
-               let valor = try? DecodificadorPID.revoluciones(datos) {
-                maximo = max(maximo ?? 0, valor)
+            if let datos = try? DecodificadorPID.datos(mensaje, pid: pid), let valor = try? decodificar(datos) {
+                valores.append(valor)
             }
         }
-        return maximo
+        return valores.max()
     }
 
     private func codigos(_ comando: Comando, servicio: UInt8, _ protocolo: Protocolo) async throws(ErrorEscaner) -> [CodigosDeECU]? {

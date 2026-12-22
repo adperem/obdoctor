@@ -25,7 +25,8 @@ extension FalloSesion {
         case .desconectado: "Se ha perdido la conexión con el adaptador."
         case .comunicacion: "Ha habido errores al hablar con el coche. Vuelve a intentarlo."
         case .motorEnMarcha: "El motor está en marcha y no se ha borrado nada. Para el motor, deja el contacto puesto y vuelve a intentarlo."
-        case .motorSinComprobar: "El coche no dice si el motor está parado y no se ha borrado nada. Compruébalo tú, márcalo en la pantalla y vuelve a intentarlo."
+        case .cocheEnMovimiento: "El coche se está moviendo y no se ha borrado nada. Aparca, para el motor y vuelve a intentarlo con el contacto puesto."
+        case .paradaSinComprobar: "El coche no dice si está parado y no se ha borrado nada. Compruébalo tú, márcalo en la pantalla y vuelve a intentarlo."
         case .confirmacionCaducada: "Ha pasado demasiado tiempo desde que confirmaste y no se ha borrado nada. Vuelve a intentarlo."
         case .borradoSinConfirmar: "El coche no ha confirmado el borrado. Comprueba que el contacto está puesto y vuelve a leerlo para ver qué códigos quedan."
         }

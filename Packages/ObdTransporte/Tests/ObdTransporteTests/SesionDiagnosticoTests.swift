@@ -93,7 +93,7 @@ struct SesionDiagnosticoTests {
         ConfirmacionBorrado(
             momento: Date(),
             codigosMostrados: sesion.resultado?.codigosBorrables ?? [],
-            motorParadoConfirmado: motorParado
+            paradoConfirmado: motorParado
         )
     }
 
@@ -132,7 +132,7 @@ struct SesionDiagnosticoTests {
         await sesion.escanear()
         let sinDecirlo = await sesion.borrarCodigos(confirmacion(sesion))
         #expect(!sinDecirlo)
-        #expect(sesion.fallo == .motorSinComprobar)
+        #expect(sesion.fallo == .paradaSinComprobar)
         let diciendolo = await sesion.borrarCodigos(confirmacion(sesion, motorParado: true))
         #expect(diciendolo)
         #expect(sesion.fallo == nil)

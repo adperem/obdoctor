@@ -65,14 +65,14 @@ public enum Comando: Sendable, Equatable {
 public struct ConfirmacionBorrado: Sendable, Equatable {
     public let momento: Date
     public let codigosMostrados: [CodigoAveria]
-    /// El usuario dice que el motor está parado. Solo cuenta si el coche no da las revoluciones: si las
-    /// da, manda lo que diga el coche.
-    public let motorParadoConfirmado: Bool
+    /// El usuario dice que el coche está quieto y el motor parado. Solo cuenta si el coche no da las
+    /// revoluciones o la velocidad: lo que dé, manda.
+    public let paradoConfirmado: Bool
 
-    public init(momento: Date, codigosMostrados: [CodigoAveria], motorParadoConfirmado: Bool = false) {
+    public init(momento: Date, codigosMostrados: [CodigoAveria], paradoConfirmado: Bool = false) {
         self.momento = momento
         self.codigosMostrados = codigosMostrados
-        self.motorParadoConfirmado = motorParadoConfirmado
+        self.paradoConfirmado = paradoConfirmado
     }
 }
 

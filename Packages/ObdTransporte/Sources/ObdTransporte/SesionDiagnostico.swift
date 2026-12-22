@@ -26,7 +26,8 @@ public enum FalloSesion: Error, Equatable, Sendable, CaseIterable {
     case desconectado
     case comunicacion
     case motorEnMarcha
-    case motorSinComprobar
+    case cocheEnMovimiento
+    case paradaSinComprobar
     case confirmacionCaducada
     case borradoSinConfirmar
 
@@ -58,7 +59,8 @@ public enum FalloSesion: Error, Equatable, Sendable, CaseIterable {
         case .protocoloNoAdmitido: self = .protocoloNoAdmitido
         case .desconectado, .sinConectar, .cancelado: self = .desconectado
         case .motorEnMarcha: self = .motorEnMarcha
-        case .motorSinComprobar: self = .motorSinComprobar
+        case .cocheEnMovimiento: self = .cocheEnMovimiento
+        case .paradaSinComprobar: self = .paradaSinComprobar
         case .listaBlanca(.confirmacionCaducada): self = .confirmacionCaducada
         case .borradoSinRespuesta: self = .borradoSinConfirmar
         case .comunicacion, .listaBlanca: self = .comunicacion
@@ -68,7 +70,7 @@ public enum FalloSesion: Error, Equatable, Sendable, CaseIterable {
     /// Tras estos fallos ya no hay adaptador con el que hablar: la sesión vuelve al principio.
     var cierraLaSesion: Bool {
         switch self {
-        case .comunicacion, .motorEnMarcha, .motorSinComprobar, .confirmacionCaducada, .borradoSinConfirmar: false
+        case .comunicacion, .motorEnMarcha, .cocheEnMovimiento, .paradaSinComprobar, .confirmacionCaducada, .borradoSinConfirmar: false
         default: true
         }
     }
@@ -228,7 +230,7 @@ public final class SesionDiagnostico {
     // MARK: - Borrado
 
     /// Borra los códigos (servicio 04) y vuelve a leer el coche. La confirmación la crea la vista cuando
-    /// el usuario acepta; `Escaner` comprueba antes que el motor está parado.
+    /// el usuario acepta; `Escaner` comprueba antes que el coche está quieto y el motor parado.
     /// Devuelve true si el coche ha confirmado el borrado, aunque después falle la lectura.
     public func borrarCodigos(_ confirmacion: ConfirmacionBorrado) async -> Bool {
         guard fase == .conectada, let escaner else { return false }

@@ -4,14 +4,14 @@ import ObdTransporte
 import SwiftUI
 
 /// Borrar los códigos (servicio 04): qué se va a borrar, qué se pierde y una confirmación explícita.
-/// La `ConfirmacionBorrado` se crea al aceptar, con los códigos que hay en pantalla. Que el motor está
-/// parado lo comprueba `Escaner`; solo se pregunta al usuario si el coche no da las revoluciones.
+/// La `ConfirmacionBorrado` se crea al aceptar, con los códigos que hay en pantalla. Que el coche está
+/// parado lo comprueba `Escaner`; solo se pregunta al usuario si faltan las revoluciones o la velocidad.
 struct BorradoView: View {
     @Environment(SesionDiagnostico.self) private var sesion
     @Environment(\.dismiss) private var cerrar
 
-    @State private var preguntarPorElMotor = false
-    @State private var motorParado = false
+    @State private var preguntarSiEstaParado = false
+    @State private var parado = false
     @State private var confirmando = false
     @State private var borrado = false
 
@@ -69,14 +69,14 @@ struct BorradoView: View {
 
     private var seccionBorrar: some View {
         Section {
-            if preguntarPorElMotor {
-                Toggle("El motor está parado", isOn: $motorParado)
+            if preguntarSiEstaParado {
+                Toggle("El coche está quieto y el motor parado", isOn: $parado)
             }
             Button("Borrar códigos", role: .destructive) {
                 confirmando = true
             }
             .font(.headline)
-            .disabled(sesion.fase != .conectada || (preguntarPorElMotor && !motorParado))
+            .disabled(sesion.fase != .conectada || (preguntarSiEstaParado && !parado))
             .confirmationDialog("¿Borrar los códigos?", isPresented: $confirmando, titleVisibility: .visible) {
                 Button("Borrar códigos", role: .destructive) {
                     borrar()
@@ -87,7 +87,7 @@ struct BorradoView: View {
             }
         } footer: {
             if sesion.fase == .conectada {
-                Text("Para el motor y deja el contacto puesto.")
+                Text("Con el coche aparcado, para el motor y deja el contacto puesto.")
             } else {
                 Text("Vuelve a conectar con el adaptador para borrar los códigos.")
             }
@@ -98,14 +98,14 @@ struct BorradoView: View {
         let confirmacion = ConfirmacionBorrado(
             momento: Date(),
             codigosMostrados: codigos,
-            motorParadoConfirmado: preguntarPorElMotor && motorParado
+            paradoConfirmado: preguntarSiEstaParado && parado
         )
         Task {
             borrado = await sesion.borrarCodigos(confirmacion)
             // Vale para un solo intento: el motor puede arrancar entre uno y otro.
-            motorParado = false
-            if sesion.fallo == .motorSinComprobar {
-                preguntarPorElMotor = true
+            parado = false
+            if sesion.fallo == .paradaSinComprobar {
+                preguntarSiEstaParado = true
             }
         }
     }

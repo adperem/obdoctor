@@ -29,6 +29,13 @@ struct RaizView: View {
                     Text("Todavía no has añadido ningún coche.")
                         .foregroundStyle(.secondary)
                 }
+                Section {
+                    NavigationLink {
+                        LicenciasView()
+                    } label: {
+                        Label("Licencias", systemImage: "doc.text")
+                    }
+                }
             }
             .navigationTitle("Mi coche")
             .navigationDestination(for: Momento.self) { momento in

@@ -1,6 +1,6 @@
 # Licencias
 
-Licencias, versiones y fecha de comprobación de cada dependencia, herramienta y fuente de datos. Toda entrada nueva se propone antes y, si es un paquete de SwiftPM, entra también en `docs/dependencias-permitidas.json`.
+Licencias, versiones y fecha de comprobación de cada dependencia, herramienta y fuente de datos. Toda entrada nueva se propone antes y, si es un paquete de SwiftPM, entra también en `docs/dependencias-permitidas.json`. Lo que va en la app (dependencias y datos) se muestra en la pantalla de licencias, `Obdoctor/Features/Ajustes/LicenciasView.swift`: hay que cambiar los dos a la vez.
 
 ## En la app
 Ninguna dependencia todavía.

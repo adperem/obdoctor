@@ -20,8 +20,14 @@
         "Cuándo se cambió la distribución por última vez"
       ],
       "para_el_taller": "Tengo un P0016. Quiero que miren la distribución antes de cambiar sensores.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "86a86e53c580637b" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "86a86e53c580637b"
+      }
     },
     {
       "codigo": "P0101",
@@ -30,18 +36,25 @@
       "gravedad": "media",
       "conduccion": "con_precaucion",
       "causas": [
-        "Caudalímetro sucio o averiado",
-        "Toma de aire suelta o rota entre el caudalímetro y el motor",
+        "Toma de aire entre el caudalímetro y el motor: un manguito suelto o agrietado",
+        "Caudalímetro sucio, por ejemplo por un filtro de aire aceitado",
+        "Ventilación del cárter suelta o rota",
         "Filtro de aire muy sucio o mal colocado",
-        "En diésel, fallo en la válvula EGR o en el turbo"
+        "Caudalímetro envejecido o con mal contacto en el conector"
       ],
       "que_revisar": [
         "Que los manguitos de admisión estén bien sujetos y sin grietas",
         "El estado del filtro de aire"
       ],
       "para_el_taller": "Tengo un P0101. Que comprueben fugas de admisión antes de cambiar el caudalímetro.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "45703c9f2d83056d" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "45703c9f2d83056d"
+      }
     },
     {
       "codigo": "P0128",
@@ -51,16 +64,25 @@
       "conduccion": "puedes_seguir",
       "causas": [
         "Termostato que se queda abierto",
-        "Sensor de temperatura del refrigerante defectuoso",
-        "Nivel de refrigerante bajo"
+        "Sensor de temperatura del refrigerante que marca de menos",
+        "Nivel de refrigerante bajo o aire en el circuito",
+        "Ventilador del radiador que no para",
+        "Mucho ralentí o frío extremo"
       ],
       "que_revisar": [
         "Nivel del refrigerante, con el motor frío",
-        "Si la aguja de temperatura sube menos que antes"
+        "Si la aguja de temperatura sube menos que antes",
+        "Si la aguja sube más de lo normal es otro problema: para y deja enfriar el motor"
       ],
       "para_el_taller": "Tengo un P0128. Lo normal es el termostato.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "12596ced6bdf879f" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "12596ced6bdf879f"
+      }
     },
     {
       "codigo": "P0171",
@@ -70,18 +92,24 @@
       "conduccion": "con_precaucion",
       "causas": [
         "Toma de aire después del caudalímetro: un manguito roto o una junta de admisión",
+        "Ventilación del cárter rota o con fugas",
         "Caudalímetro sucio",
         "Presión de combustible baja: bomba o filtro",
-        "Inyectores sucios",
-        "Sonda lambda delantera defectuosa"
+        "Inyectores sucios o fuga de escape antes de la sonda lambda"
       ],
       "que_revisar": [
         "Si se oye un silbido con el motor al ralentí",
         "Manguitos de admisión y del sistema de vacío"
       ],
       "para_el_taller": "Tengo un P0171. Que busquen tomas de aire primero.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "cafd1a5b49d8c000" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "cafd1a5b49d8c000"
+      }
     },
     {
       "codigo": "P0172",
@@ -90,19 +118,25 @@
       "gravedad": "media",
       "conduccion": "con_precaucion",
       "causas": [
+        "Válvula de purga del cánister atascada abierta",
         "Inyector que gotea",
-        "Caudalímetro sucio que mide menos aire del real",
         "Presión de combustible demasiado alta",
-        "Sonda lambda o sensor de temperatura del motor defectuosos",
-        "Filtro de aire muy sucio"
+        "Combustible en el aceite por trayectos cortos",
+        "Filtro de aire muy sucio o caudalímetro que mide de más"
       ],
       "que_revisar": [
         "Olor a gasolina o humo negro por el escape",
         "El estado del filtro de aire"
       ],
-      "para_el_taller": "Tengo un P0172. Que revisen inyectores y caudalímetro.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "04670ea006609498" }
+      "para_el_taller": "Tengo un P0172. Que revisen la válvula de purga y los inyectores.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "04670ea006609498"
+      }
     },
     {
       "codigo": "P0174",
@@ -121,8 +155,14 @@
         "Manguitos de admisión y del sistema de vacío"
       ],
       "para_el_taller": "Tengo un P0174. Si también hay un P0171, que busquen una causa común.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "2158847487155a7e" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "2158847487155a7e"
+      }
     },
     {
       "codigo": "P0299",
@@ -142,8 +182,14 @@
         "Si hay aceite en los manguitos o silbidos nuevos"
       ],
       "para_el_taller": "Tengo un P0299. Que comprueben fugas en los manguitos antes de cambiar el turbo.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "9116b48f2f73d84b" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "9116b48f2f73d84b"
+      }
     },
     {
       "codigo": "P0300",
@@ -152,19 +198,25 @@
       "gravedad": "alta",
       "conduccion": "solo_al_taller",
       "causas": [
-        "Bujías gastadas o cables y bobinas en mal estado",
-        "Toma de aire en la admisión",
-        "Presión de combustible baja o inyectores sucios",
-        "Combustible de mala calidad o con agua",
-        "Compresión baja en algún cilindro"
+        "Toma de aire en la admisión o en la ventilación del cárter",
+        "Bujías gastadas o bobinas en mal estado",
+        "Presión de combustible incorrecta o combustible contaminado",
+        "Distribución desajustada o compresión baja en varios cilindros",
+        "Falsa detección por la rueda fónica o por baches"
       ],
       "que_revisar": [
         "Si el testigo está fijo o parpadea",
         "Cuándo se cambiaron las bujías"
       ],
       "para_el_taller": "Tengo un P0300 con fallos en varios cilindros. Que miren primero lo que comparten: admisión y combustible.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "86cfa2570a777803" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "86cfa2570a777803"
+      }
     },
     {
       "codigo": "P0301",
@@ -173,18 +225,25 @@
       "gravedad": "alta",
       "conduccion": "solo_al_taller",
       "causas": [
-        "Bujía del cilindro 1 gastada",
         "Bobina del cilindro 1 averiada",
+        "Bujía del cilindro 1 gastada o sucia",
         "Inyector del cilindro 1 sucio o averiado",
-        "Compresión baja en el cilindro 1"
+        "Compresión baja en el cilindro 1",
+        "Agua o aceite en el hueco de la bujía"
       ],
       "que_revisar": [
         "Si el testigo está fijo o parpadea",
         "Cuándo se cambiaron las bujías"
       ],
       "para_el_taller": "Tengo un P0301. Una prueba rápida es cambiar la bobina de cilindro y ver si el fallo la sigue.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "ac0f57c46f44234d" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "ac0f57c46f44234d"
+      }
     },
     {
       "codigo": "P0335",
@@ -193,16 +252,23 @@
       "gravedad": "alta",
       "conduccion": "solo_al_taller",
       "causas": [
-        "Sensor del cigüeñal averiado",
-        "Cable o conector del sensor dañado",
-        "Corona del volante motor dañada o sucia"
+        "Sensor del cigüeñal averiado, a menudo falla en caliente",
+        "Cable o conector del sensor dañado o con aceite",
+        "Otro sensor que comparte la alimentación y la cortocircuita",
+        "Rueda fónica del cigüeñal dañada o sucia"
       ],
       "que_revisar": [
         "Si el motor se ha calado solo o le cuesta arrancar en caliente"
       ],
       "para_el_taller": "Tengo un P0335. Que revisen el sensor del cigüeñal y su cableado.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "10e7bfc5a089ebed" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "10e7bfc5a089ebed"
+      }
     },
     {
       "codigo": "P0401",
@@ -220,8 +286,14 @@
         "Si haces sobre todo trayectos cortos por ciudad"
       ],
       "para_el_taller": "Tengo un P0401. Que limpien o revisen la EGR. No vale anularla: es ilegal y la ITV lo rechaza.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "4d20bd69283bc713" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "4d20bd69283bc713"
+      }
     },
     {
       "codigo": "P0420",
@@ -240,8 +312,14 @@
         "Si el motor gasta aceite"
       ],
       "para_el_taller": "Tengo un P0420. Que comprueben la sonda trasera y fugas de escape antes de cambiar el catalizador.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "463ee1096e5a1f67" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "463ee1096e5a1f67"
+      }
     },
     {
       "codigo": "P0430",
@@ -258,8 +336,14 @@
         "Si hay también códigos de fallos de encendido o de mezcla"
       ],
       "para_el_taller": "Tengo un P0430. Que comprueben la sonda trasera de la bancada 2 antes de cambiar el catalizador.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "dccfa50a101db6bc" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "dccfa50a101db6bc"
+      }
     },
     {
       "codigo": "P0442",
@@ -276,8 +360,14 @@
         "Que el tapón del depósito cierre bien y su junta esté entera"
       ],
       "para_el_taller": "Tengo un P0442. Si el tapón está bien, que hagan una prueba de humo.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "ff8270805eeddb5b" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "ff8270805eeddb5b"
+      }
     },
     {
       "codigo": "P0455",
@@ -294,47 +384,64 @@
         "Que el tapón del depósito esté puesto y apretado"
       ],
       "para_el_taller": "Tengo un P0455. Si el tapón está bien, que revisen manguitos y la válvula de purga.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "fd6a8c7c483fb05e" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "fd6a8c7c483fb05e"
+      }
     },
     {
       "codigo": "P2002",
       "titulo": "El filtro de partículas no retiene bien el hollín",
-      "resumen": "La centralita mide la presión antes y después del filtro de partículas y ve que filtra menos de lo debido. Puede estar dañado o el sensor de presión dar datos falsos. Sin el filtro en buen estado, el coche no pasa la ITV.",
+      "resumen": "El filtro de partículas deja pasar más hollín del permitido. Suele estar agrietado o fundido, o el sensor de presión da datos falsos. Sin el filtro en buen estado, el coche no pasa la ITV.",
       "gravedad": "media",
       "conduccion": "con_precaucion",
       "causas": [
-        "Sensor de presión diferencial o sus tubos defectuosos",
-        "Filtro de partículas agrietado o dañado",
-        "Fuga en el escape antes del filtro"
+        "Filtro agrietado o fundido, a menudo tras una regeneración descontrolada",
+        "Filtro vaciado, retirado o anulado",
+        "Sensor de presión diferencial o sus tubos defectuosos"
       ],
       "que_revisar": [
         "Si sale humo por el escape al acelerar"
       ],
       "para_el_taller": "Tengo un P2002. Que revisen el sensor de presión diferencial y sus tubos antes de cambiar el filtro. No vale anularlo: es ilegal.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "34f5ee3ce560ece6" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "34f5ee3ce560ece6"
+      }
     },
     {
       "codigo": "P2463",
       "titulo": "El filtro de partículas está lleno de hollín",
-      "resumen": "El filtro de partículas ha acumulado más hollín del que puede quemar solo. Pasa en coches que hacen sobre todo trayectos cortos. El coche puede limitar la potencia para protegerse.",
+      "resumen": "El filtro de partículas ha acumulado más hollín del que puede quemar solo. Pasa en coches que hacen sobre todo trayectos cortos. El coche puede limitar la potencia y, en algunos modelos, dejar de regenerar solo: entonces hace falta una regeneración en el taller.",
       "gravedad": "media",
       "conduccion": "con_precaucion",
       "causas": [
-        "Trayectos cortos que no dejan terminar la regeneración",
-        "Regeneraciones interrumpidas",
-        "Sensor de presión diferencial defectuoso",
-        "Inyectores o EGR que producen demasiado hollín",
-        "Aceite incorrecto o nivel de aditivo bajo en los coches que lo usan"
+        "Trayectos cortos o mucho ralentí, que no dejan terminar la regeneración",
+        "Sensor de presión diferencial, sus tubos o su cableado",
+        "Avería que impide regenerar: dosificador de combustible o sensor de temperatura",
+        "Inyectores o EGR que producen demasiado hollín"
       ],
       "que_revisar": [
-        "Si el manual permite una regeneración circulando: un trayecto por autovía a ritmo constante",
+        "Si el coche no ha limitado la potencia y el manual lo permite: un trayecto por autovía a ritmo constante",
         "Nivel de aceite: si sube, puede haber combustible en el aceite"
       ],
       "para_el_taller": "Tengo un P2463. Que hagan una regeneración forzada y busquen por qué se llena.",
-      "revision": null,
-      "origen": { "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60", "huella": "507d7118e18ba7dd" }
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-10"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "507d7118e18ba7dd"
+      }
     }
   ]
 }

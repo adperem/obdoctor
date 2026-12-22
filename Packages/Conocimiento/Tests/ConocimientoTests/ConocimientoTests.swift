@@ -39,6 +39,22 @@ struct DatosIncluidosTests {
         #expect(base.numeroFichasRevisadas <= base.numeroFichas)
     }
 
+    @Test func elCatalizadorTieneVeredictoRevisado() {
+        let explicacion = base.explicacion(de: "P0420")
+        #expect(explicacion.nivel == .revisada)
+        #expect(explicacion.veredicto == Veredicto(gravedad: .media, conduccion: .conPrecaucion))
+    }
+
+    @Test func ningunVeredictoDiceSeguirConGravedadAlta() {
+        for texto in ["P0016", "P0101", "P0128", "P0171", "P0172", "P0174", "P0299", "P0300", "P0301",
+                      "P0335", "P0401", "P0420", "P0430", "P0442", "P0455", "P2002", "P2463"] {
+            guard let veredicto = base.explicacion(de: texto).veredicto else { continue }
+            if veredicto.conduccion == .puedesSeguir {
+                #expect(veredicto.gravedad == .baja, "\(texto)")
+            }
+        }
+    }
+
     @Test func unCodigoGenericoSinFichaEsBasico() {
         let explicacion = base.explicacion(de: "P0102")
         #expect(explicacion.nivel == .basica)

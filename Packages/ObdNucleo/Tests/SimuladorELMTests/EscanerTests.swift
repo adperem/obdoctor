@@ -1,6 +1,7 @@
 import Foundation
 import ObdNucleo
 import SimuladorELM
+import Synchronization
 import Testing
 
 @Suite("Escáner sobre el canal simulado")
@@ -187,18 +188,19 @@ struct EscanerTests {
     // MARK: - Borrado
 
     @Test func borrarConConfirmacionYVolverAEscanear() async throws {
-        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let canal = CanalSimulado(coche: CocheSimulado.gasolinaConP0420.conMotorParado())
         let escaner = crearEscaner(canal)
         _ = try await escaner.conectar()
         let antes = try await escaner.escanear()
         let confirmacion = ConfirmacionBorrado(
             momento: EscanerTests.ahora.addingTimeInterval(-5),
-            codigosMostrados: antes.almacenados.flatMap(\.codigos)
+            codigosMostrados: antes.codigosBorrables
         )
         try await escaner.borrarCodigos(confirmacion)
 
         let despues = try await escaner.escanear()
         #expect(despues.almacenados.allSatisfy { $0.codigos.isEmpty })
+        #expect(despues.codigosBorrables.isEmpty)
         #expect(despues.estado?.testigoEncendido == false)
         #expect(despues.kilometrosDesdeBorrado == 0)
         #expect(despues.estado?.pendientes.isEmpty == false)
@@ -222,8 +224,95 @@ struct EscanerTests {
         #expect(!recibidos.contains("04"))
     }
 
-    @Test func borrarSinRespuestaDelCoche() async throws {
+    /// Aunque el usuario diga que está parado, manda lo que diga el coche.
+    @Test(arguments: [false, true])
+    func conElMotorEnMarchaNoSeBorra(dichoPorElUsuario: Bool) async throws {
         let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let confirmacion = ConfirmacionBorrado(
+            momento: EscanerTests.ahora,
+            codigosMostrados: [try #require(CodigoAveria(texto: "P0420"))],
+            motorParadoConfirmado: dichoPorElUsuario
+        )
+        await #expect(throws: ErrorEscaner.motorEnMarcha) {
+            try await escaner.borrarCodigos(confirmacion)
+        }
+        let recibidos = await canal.comandosRecibidos
+        #expect(recibidos.last == "010C")
+        #expect(!recibidos.contains("04"))
+    }
+
+    @Test func bastaUnaCentralitaConRevolucionesParaNoBorrar() async throws {
+        var coche = CocheSimulado.gasolinaConP0420.conMotorParado()
+        coche.centralitas[1].pids[0x0C] = [0x0C, 0x80]
+        let canal = CanalSimulado(coche: coche)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let confirmacion = ConfirmacionBorrado(
+            momento: EscanerTests.ahora,
+            codigosMostrados: [try #require(CodigoAveria(texto: "P0420"))]
+        )
+        await #expect(throws: ErrorEscaner.motorEnMarcha) {
+            try await escaner.borrarCodigos(confirmacion)
+        }
+        let recibidos = await canal.comandosRecibidos
+        #expect(!recibidos.contains("04"))
+    }
+
+    @Test func sinRevolucionesSoloSeBorraSiElUsuarioDiceQueEstaParado() async throws {
+        var coche = CocheSimulado.gasolinaConP0420
+        coche.centralitas[0].pids[0x0C] = nil
+        let canal = CanalSimulado(coche: coche)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let codigo = try #require(CodigoAveria(texto: "P0420"))
+
+        await #expect(throws: ErrorEscaner.motorSinComprobar) {
+            try await escaner.borrarCodigos(ConfirmacionBorrado(momento: EscanerTests.ahora, codigosMostrados: [codigo]))
+        }
+        var recibidos = await canal.comandosRecibidos
+        #expect(!recibidos.contains("04"))
+
+        try await escaner.borrarCodigos(
+            ConfirmacionBorrado(momento: EscanerTests.ahora, codigosMostrados: [codigo], motorParadoConfirmado: true)
+        )
+        recibidos = await canal.comandosRecibidos
+        #expect(recibidos.filter { $0 == "04" }.count == 1)
+    }
+
+    /// Leer las revoluciones puede tardar: la confirmación se vuelve a comprobar al enviar el borrado.
+    @Test func laConfirmacionQueCaducaMientrasSeCompruebaElMotorNoSale() async throws {
+        let canal = CanalSimulado(coche: CocheSimulado.gasolinaConP0420.conMotorParado())
+        // Cada consulta avanza 40 s: vale al empezar (0 s) y ha caducado al enviar el 04 (80 s).
+        let reloj = RelojQueAvanza(desde: EscanerTests.ahora, paso: 40)
+        let escaner = Escaner(canal: canal, reloj: { reloj.consultar() })
+        _ = try await escaner.conectar()
+        let confirmacion = ConfirmacionBorrado(
+            momento: reloj.actual,
+            codigosMostrados: [try #require(CodigoAveria(texto: "P0420"))]
+        )
+        await #expect(throws: ErrorEscaner.listaBlanca(.confirmacionCaducada)) {
+            try await escaner.borrarCodigos(confirmacion)
+        }
+        let recibidos = await canal.comandosRecibidos
+        #expect(recibidos.last == "010C")
+        #expect(!recibidos.contains("04"))
+    }
+
+    @Test func codigosBorrablesSinRepetirNiPermanentes() async throws {
+        var coche = CocheSimulado.dieselConFAP
+        let repetido = try #require(CodigoAveria(texto: "P2002"))
+        coche.centralitas[0].codigosPendientes.append(repetido)
+        coche.centralitas[0].codigosPermanentes = [try #require(CodigoAveria(texto: "P0420"))]
+        let escaner = crearEscaner(CanalSimulado(coche: coche))
+        _ = try await escaner.conectar()
+        let resultado = try await escaner.escanear()
+        #expect(resultado.codigosBorrables.map(\.texto) == ["P2002", "P2463"])
+    }
+
+    @Test func borrarSinRespuestaDelCoche() async throws {
+        let canal = CanalSimulado(coche: CocheSimulado.gasolinaConP0420.conMotorParado())
         let escaner = crearEscaner(canal)
         _ = try await escaner.conectar()
         await canal.programar(.respuesta("NO DATA\r\r>"), para: "04")
@@ -233,6 +322,26 @@ struct EscanerTests {
         )
         await #expect(throws: ErrorEscaner.borradoSinRespuesta) {
             try await escaner.borrarCodigos(confirmacion)
+        }
+    }
+}
+
+/// Reloj de prueba que avanza un paso cada vez que se consulta.
+private final class RelojQueAvanza: Sendable {
+    private let hora: Mutex<Date>
+    private let paso: TimeInterval
+
+    init(desde inicio: Date, paso: TimeInterval) {
+        hora = Mutex(inicio)
+        self.paso = paso
+    }
+
+    var actual: Date { hora.withLock { $0 } }
+
+    func consultar() -> Date {
+        hora.withLock { valor in
+            defer { valor = valor.addingTimeInterval(paso) }
+            return valor
         }
     }
 }

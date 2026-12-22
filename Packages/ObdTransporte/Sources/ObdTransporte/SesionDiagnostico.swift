@@ -25,6 +25,10 @@ public enum FalloSesion: Error, Equatable, Sendable, CaseIterable {
     case protocoloNoAdmitido
     case desconectado
     case comunicacion
+    case motorEnMarcha
+    case motorSinComprobar
+    case confirmacionCaducada
+    case borradoSinConfirmar
 
     init(_ error: ErrorBLE) {
         switch error {
@@ -53,14 +57,18 @@ public enum FalloSesion: Error, Equatable, Sendable, CaseIterable {
         case .sinContacto: self = .sinContacto
         case .protocoloNoAdmitido: self = .protocoloNoAdmitido
         case .desconectado, .sinConectar, .cancelado: self = .desconectado
-        case .comunicacion, .listaBlanca, .borradoSinRespuesta: self = .comunicacion
+        case .motorEnMarcha: self = .motorEnMarcha
+        case .motorSinComprobar: self = .motorSinComprobar
+        case .listaBlanca(.confirmacionCaducada): self = .confirmacionCaducada
+        case .borradoSinRespuesta: self = .borradoSinConfirmar
+        case .comunicacion, .listaBlanca: self = .comunicacion
         }
     }
 
     /// Tras estos fallos ya no hay adaptador con el que hablar: la sesión vuelve al principio.
     var cierraLaSesion: Bool {
         switch self {
-        case .comunicacion: false
+        case .comunicacion, .motorEnMarcha, .motorSinComprobar, .confirmacionCaducada, .borradoSinConfirmar: false
         default: true
         }
     }
@@ -80,6 +88,7 @@ public final class SesionDiagnostico {
         case conectando
         case conectada
         case escaneando
+        case borrando
     }
 
     public private(set) var fase: Fase = .inactiva
@@ -104,7 +113,10 @@ public final class SesionDiagnostico {
         self.tiempos = tiempos
     }
 
-    public var estaConectada: Bool { fase == .conectada || fase == .escaneando }
+    public var estaConectada: Bool { fase == .conectada || estaHablandoConElCoche }
+
+    /// Hay un escaneo o un borrado en curso.
+    public var estaHablandoConElCoche: Bool { fase == .escaneando || fase == .borrando }
 
     // MARK: - Conexión
 
@@ -209,14 +221,43 @@ public final class SesionDiagnostico {
             fase = .conectada
         } catch {
             guard intento == este else { return }
-            let fallo = FalloSesion(error)
-            if fallo.cierraLaSesion {
-                await desconectar()
-            } else {
-                fase = .conectada
-            }
-            self.fallo = fallo
+            await terminarOperacion(con: FalloSesion(error))
         }
+    }
+
+    // MARK: - Borrado
+
+    /// Borra los códigos (servicio 04) y vuelve a leer el coche. La confirmación la crea la vista cuando
+    /// el usuario acepta; `Escaner` comprueba antes que el motor está parado.
+    /// Devuelve true si el coche ha confirmado el borrado, aunque después falle la lectura.
+    public func borrarCodigos(_ confirmacion: ConfirmacionBorrado) async -> Bool {
+        guard fase == .conectada, let escaner else { return false }
+        let este = intento
+        fallo = nil
+        fase = .borrando
+        do throws(ErrorEscaner) {
+            try await escaner.borrarCodigos(confirmacion)
+        } catch {
+            guard intento == este else { return false }
+            await terminarOperacion(con: FalloSesion(error))
+            return false
+        }
+        guard intento == este else { return true }
+        // La lectura anterior ya no vale: si la nueva falla, mejor ninguna que una con códigos borrados.
+        resultado = nil
+        fase = .conectada
+        await escanear()
+        return true
+    }
+
+    /// Un fallo al hablar con el coche: cierra la sesión solo si ya no hay adaptador al otro lado.
+    private func terminarOperacion(con fallo: FalloSesion) async {
+        if fallo.cierraLaSesion {
+            await desconectar()
+        } else {
+            fase = .conectada
+        }
+        self.fallo = fallo
     }
 
     // MARK: - Búsqueda Bluetooth LE

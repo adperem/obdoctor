@@ -65,10 +65,14 @@ public enum Comando: Sendable, Equatable {
 public struct ConfirmacionBorrado: Sendable, Equatable {
     public let momento: Date
     public let codigosMostrados: [CodigoAveria]
+    /// El usuario dice que el motor está parado. Solo cuenta si el coche no da las revoluciones: si las
+    /// da, manda lo que diga el coche.
+    public let motorParadoConfirmado: Bool
 
-    public init(momento: Date, codigosMostrados: [CodigoAveria]) {
+    public init(momento: Date, codigosMostrados: [CodigoAveria], motorParadoConfirmado: Bool = false) {
         self.momento = momento
         self.codigosMostrados = codigosMostrados
+        self.motorParadoConfirmado = motorParadoConfirmado
     }
 }
 
@@ -113,7 +117,7 @@ public enum ListaBlanca {
     }
 
     /// Comprueba un texto suelto. Nunca permite el servicio 04: un texto no lleva confirmación.
-    /// Lo usan el transporte, como última comprobación antes de escribir, y el simulador.
+    /// Lo usan `autorizar` y los tests, que repasan con ella todo lo que recibe el simulador.
     public static func permite(_ texto: String) -> Bool {
         let compacto = texto.uppercased().filter { $0 != " " }
         if comandosAT.contains(compacto) { return true }

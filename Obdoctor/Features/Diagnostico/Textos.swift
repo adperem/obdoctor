@@ -24,6 +24,10 @@ extension FalloSesion {
         case .protocoloNoAdmitido: "El coche usa un protocolo que no es de turismos, o el adaptador no lo reconoce."
         case .desconectado: "Se ha perdido la conexión con el adaptador."
         case .comunicacion: "Ha habido errores al hablar con el coche. Vuelve a intentarlo."
+        case .motorEnMarcha: "El motor está en marcha y no se ha borrado nada. Para el motor, deja el contacto puesto y vuelve a intentarlo."
+        case .motorSinComprobar: "El coche no dice si el motor está parado y no se ha borrado nada. Compruébalo tú, márcalo en la pantalla y vuelve a intentarlo."
+        case .confirmacionCaducada: "Ha pasado demasiado tiempo desde que confirmaste y no se ha borrado nada. Vuelve a intentarlo."
+        case .borradoSinConfirmar: "El coche no ha confirmado el borrado. Comprueba que el contacto está puesto y vuelve a leerlo para ver qué códigos quedan."
         }
     }
 

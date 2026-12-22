@@ -66,6 +66,20 @@ public struct CocheSimulado: Sendable, Equatable {
         self.rellenoCAN = rellenoCAN
         self.admitePermanentes = admitePermanentes
     }
+
+    /// El mismo coche con el contacto puesto y el motor parado: 0 rpm y 12,4 V, sin el alternador.
+    public func conMotorParado() -> CocheSimulado {
+        var coche = self
+        for indice in coche.centralitas.indices {
+            if coche.centralitas[indice].pids[0x0C] != nil {
+                coche.centralitas[indice].pids[0x0C] = [0x00, 0x00]
+            }
+            if coche.centralitas[indice].pids[0x42] != nil {
+                coche.centralitas[indice].pids[0x42] = [0x30, 0x70]
+            }
+        }
+        return coche
+    }
 }
 
 /// Coches de ejemplo para los tests y la demostración. Los VIN son inventados.

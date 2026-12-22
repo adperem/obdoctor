@@ -1,4 +1,7 @@
 import Foundation
+import ObdNucleo
+import ObdTransporte
+import SimuladorELM
 import Testing
 @testable import Obdoctor
 
@@ -33,6 +36,19 @@ struct ObdoctorTests {
     @Test func losCochesDeDemostracionSonDistintos() {
         let vins = Set(CocheDemostracion.allCases.compactMap { $0.coche.centralitas.first?.vin })
         #expect(vins.count == CocheDemostracion.allCases.count)
+    }
+
+    /// El modo demo tiene que poder recorrer la app entera, también el borrado, que exige el motor parado.
+    @Test(arguments: CocheDemostracion.allCases)
+    func seBorranLosCodigosDeCadaCocheDeDemostracion(coche: CocheDemostracion) async {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: coche.coche))
+        await sesion.escanear()
+        let codigos = sesion.resultado?.codigosBorrables ?? []
+        #expect(!codigos.isEmpty)
+        let borrado = await sesion.borrarCodigos(ConfirmacionBorrado(momento: Date(), codigosMostrados: codigos))
+        #expect(borrado)
+        #expect(sesion.resultado?.codigosBorrables.isEmpty == true)
     }
 
     @Test func noHayServiciosBonjour() {

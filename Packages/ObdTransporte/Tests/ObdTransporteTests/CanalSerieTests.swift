@@ -22,6 +22,18 @@ struct CanalSerieTests {
         #expect(await enlace.solapes == 0)
     }
 
+    /// El borrado por el mismo camino que con un adaptador real, no por el canal simulado.
+    @Test func borradoConfirmadoPorElCanalSerie() async throws {
+        let (canal, enlace) = EnlaceSimulado.crear(coche: CocheSimulado.gasolinaConP0420.conMotorParado())
+        let escaner = Escaner(canal: canal)
+        _ = try await escaner.conectar()
+        let codigos = try await escaner.escanear().codigosBorrables
+        try await escaner.borrarCodigos(ConfirmacionBorrado(momento: Date(), codigosMostrados: codigos))
+        #expect(await enlace.escrituras.suffix(2) == ["010C\r", "04\r"])
+        let despues = try await escaner.escanear()
+        #expect(despues.codigosBorrables.isEmpty)
+    }
+
     @Test func respuestaQueLlegaDuranteLaEscritura() async throws {
         let (canal, _) = EnlaceSimulado.crear(tamanoTrozo: 20, diferido: false)
         let respuesta = try await canal.enviar(comando(.reiniciar), tiempoMaximo: .seconds(1))

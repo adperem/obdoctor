@@ -109,7 +109,7 @@ struct ResultadoEscaneoView: View {
                 }
                 LabeledContent("Protocolo") { Text(resultado.protocolo.nombre) }
                 if let tension = resultado.tensionModulo {
-                    LabeledContent("Tensión con el motor en marcha") {
+                    LabeledContent("Tensión en la centralita") {
                         Text("\(tension, format: .number.precision(.fractionLength(1))) V")
                     }
                 }

@@ -7,6 +7,7 @@ import SwiftUI
 /// coche y ver el resultado.
 struct ConexionView: View {
     @Environment(SesionDiagnostico.self) private var sesion
+    @State private var mostrarBorrado = false
 
     var body: some View {
         List {
@@ -15,7 +16,7 @@ struct ConexionView: View {
                 seccionConectar
             case .conectando:
                 seccionConectando
-            case .conectada, .escaneando:
+            case .conectada, .escaneando, .borrando:
                 seccionConectada
             }
             if let resultado = sesion.resultado {
@@ -24,6 +25,10 @@ struct ConexionView: View {
         }
         .navigationTitle("Testigo encendido")
         .navigationBarTitleDisplayMode(.inline)
+        // Fuera de la lista: el botón desaparece durante el borrado y la pantalla tiene que seguir abierta.
+        .navigationDestination(isPresented: $mostrarBorrado) {
+            BorradoView()
+        }
     }
 
     private var seccionConectar: some View {
@@ -89,10 +94,10 @@ struct ConexionView: View {
                     }
                 }
             }
-            if sesion.fase == .escaneando {
+            if sesion.estaHablandoConElCoche {
                 HStack(spacing: 12) {
                     ProgressView()
-                    Text("Leyendo el coche…")
+                    Text(sesion.fase == .borrando ? "Borrando los códigos…" : "Leyendo el coche…")
                 }
                 .accessibilityElement(children: .combine)
             } else {
@@ -102,18 +107,26 @@ struct ConexionView: View {
                     Label(sesion.resultado == nil ? "Leer el coche" : "Volver a leer", systemImage: "magnifyingglass")
                         .font(.headline)
                 }
+                if let resultado = sesion.resultado, !resultado.codigosBorrables.isEmpty {
+                    Button {
+                        mostrarBorrado = true
+                    } label: {
+                        Label("Borrar códigos", systemImage: "eraser")
+                    }
+                }
             }
             Button("Desconectar", role: .destructive) {
                 Task { await sesion.desconectar() }
             }
-            .disabled(sesion.fase == .escaneando)
+            .disabled(sesion.estaHablandoConElCoche)
         } header: {
             Text("Conectado")
         }
     }
 }
 
-/// Coches simulados que se pueden elegir sin adaptador.
+/// Coches simulados que se pueden elegir sin adaptador. Todos con el contacto puesto y el motor parado,
+/// para que se pueda recorrer también el borrado de códigos.
 enum CocheDemostracion: String, CaseIterable, Identifiable {
     case gasolina
     case diesel
@@ -130,11 +143,12 @@ enum CocheDemostracion: String, CaseIterable, Identifiable {
     }
 
     var coche: CocheSimulado {
-        switch self {
+        let enMarcha: CocheSimulado = switch self {
         case .gasolina: .gasolinaConP0420
         case .diesel: .dieselConFAP
         case .antiguo: .clasicoISO9141
         }
+        return enMarcha.conMotorParado()
     }
 }
 

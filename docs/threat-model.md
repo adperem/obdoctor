@@ -1,6 +1,6 @@
 # Modelo de amenazas (STRIDE)
 
-Última revisión: 2026-12-10, con `ObdNucleo` y `ObdTransporte` escritos y sin la interfaz de conexión.
+Última revisión: 2026-12-22, al añadir la pantalla de borrado de códigos.
 Se revisa al tocar el transporte, el protocolo, el almacenamiento, los informes o el asistente.
 
 ## Alcance
@@ -29,9 +29,10 @@ sin pasar por la app. La app no puede evitarlo; solo puede no pedírselo nunca.
 
 | STRIDE | Amenaza | Mitigación | Estado |
 |---|---|---|---|
-| Suplantación | Un dispositivo que no es un adaptador anuncia `FFF0`, `FFE0` o `18F0` | El usuario elige el adaptador de la lista; perfil cerrado; toda respuesta se valida antes de interpretarla | Hecho (falta la pantalla) |
+| Suplantación | Un dispositivo que no es un adaptador anuncia `FFF0`, `FFE0` o `18F0` | El usuario elige el adaptador de la lista; perfil cerrado; toda respuesta se valida antes de interpretarla | Hecho |
 | Suplantación | Otro equipo en la red Wi-Fi del adaptador responde en `192.168.0.10:35000` | Igual que arriba; solo IPv4 privadas; nunca datos móviles | Hecho |
 | Manipulación | El adaptador o alguien en medio altera un comando y lo convierte en una escritura | La app solo puede enviar `ComandoAutorizado`, que solo crea la lista blanca; ningún servicio de escritura está en ella; el borrado (04) exige una confirmación de menos de 60 s con los códigos mostrados y no se reintenta | Hecho, con tests |
+| Manipulación | El usuario borra con el motor en marcha, sin querer o sin saber qué pierde | Pantalla con los códigos, los avisos y una confirmación aparte; `Escaner` lee las revoluciones justo antes y no borra si no son 0; si el coche no las da, lo tiene que confirmar el usuario | Hecho, con tests. Un híbrido circulando en eléctrico da 0 rpm y no se detecta |
 | Manipulación | Respuestas falsas o corruptas llevan a un diagnóstico erróneo | Validación de longitud, formato, servicio y PID; respuestas negativas descartadas; la gravedad sale de fichas revisadas y la app informa, no certifica | Hecho en el núcleo; fichas pendientes |
 | Repudio | El usuario borra códigos antes de vender el coche y lo niega | El informe de compraventa muestra los kilómetros y minutos desde el último borrado y los monitores sin completar | Lectura hecha; informe pendiente |
 | Revelación | El VIN acaba en los registros del sistema | `VIN` se enmascara en `description`; solo `Logger` con `privacy: .private`; CI prohíbe `print`, `NSLog` y `privacy: .public` | Hecho |

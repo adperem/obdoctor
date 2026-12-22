@@ -36,7 +36,7 @@ No se puede compilar en este PC (Windows). Lo que sí corre aquí (Python 3.10 o
 - `python -I scripts/importar_obdex.py <clon de OBDex en el commit fijado>`: solo al subir de commit; revisar el diff.
 - `python -I scripts/capturar_coche.py capturar --coche "<marca, modelo, motor y año>" --adaptador "<modelo>"`: lee un coche real por Wi-Fi, solo lectura, y guarda la captura en `capturas/` con el VIN sustituido. Si no puede asegurarlo, la deja en `capturas/brutas/`. `verificar` repasa las versionadas y `anonimizar` reintenta una bruta. Sus tests: `scripts/probar_capturar_coche.py`.
 
-En CI (`.github/workflows/ci.yml`): un trabajo en Ubuntu con las comprobaciones y los tests del script de captura, y otro en la imagen `xcode-27` con:
+En CI (`.github/workflows/ci.yml`): un trabajo en Ubuntu con las comprobaciones y los tests del script de captura, y otro en la imagen `macos-26` (la `xcode-27` se quedaba sin máquinas; antes de publicar hay que probar también con ella) con:
 - XcodeGen 2.49.0 descargado con su SHA-256 comprobado y `xcodegen generate`.
 - `swift test` de cada paquete de `Packages/`.
 - Resolución de paquetes y `verificar_dependencias.py --checkouts`.

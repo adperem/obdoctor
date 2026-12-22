@@ -45,6 +45,12 @@ struct DatosIncluidosTests {
         #expect(explicacion.veredicto == Veredicto(gravedad: .media, conduccion: .conPrecaucion))
     }
 
+    /// Motor sobrecalentado y presión de aceite baja: seguir unos minutos puede romper el motor.
+    @Test(arguments: ["P0217", "P0524"])
+    func loQueRompeElMotorDicePararYa(codigo: String) {
+        #expect(base.explicacion(de: codigo).veredicto == Veredicto(gravedad: .critica, conduccion: .paraYa))
+    }
+
     @Test func ningunVeredictoDiceSeguirConGravedadAlta() {
         for texto in ["P0016", "P0101", "P0128", "P0171", "P0172", "P0174", "P0299", "P0300", "P0301",
                       "P0335", "P0401", "P0420", "P0430", "P0442", "P0455", "P2002", "P2463"] {
@@ -56,7 +62,8 @@ struct DatosIncluidosTests {
     }
 
     @Test func unCodigoGenericoSinFichaEsBasico() {
-        let explicacion = base.explicacion(de: "P0102")
+        // Un código de airbag que no está previsto que tenga ficha.
+        let explicacion = base.explicacion(de: "B0003")
         #expect(explicacion.nivel == .basica)
         #expect(explicacion.obdex?.tituloIngles.isEmpty == false)
         #expect(explicacion.ficha == nil)

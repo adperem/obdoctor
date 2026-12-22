@@ -199,8 +199,11 @@ public struct SimuladorELM327: Sendable {
             return [[0x49, 0x02, 0x01] + caracteres]
         }
         let relleno = [UInt8](repeating: 0x00, count: max(0, 20 - caracteres.count)) + caracteres
-        return (0..<5).map { indice in
-            [0x49, 0x02, UInt8(indice + 1)] + Array(relleno[(indice * 4)..<(indice * 4 + 4)])
+        // Por pasos y con tipos: en una sola expresión, el compilador de Xcode 26 no llega a resolverla.
+        return (0..<5).map { (indice: Int) -> [UInt8] in
+            let inicio = indice * 4
+            let cabecera: [UInt8] = [0x49, 0x02, UInt8(indice + 1)]
+            return cabecera + relleno[inicio..<(inicio + 4)]
         }
     }
 

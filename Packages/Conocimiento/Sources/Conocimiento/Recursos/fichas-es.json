@@ -598,6 +598,33 @@
       }
     },
     {
+      "codigo": "P0105",
+      "titulo": "Fallo en el sensor de presión de admisión",
+      "resumen": "Este sensor mide la presión del aire que entra al motor, y su señal no es válida. La centralita usa un valor fijo: un diésel suele perder fuerza, y un gasolina puede ir mal al ralentí, gastar más o tardar en arrancar.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Conector suelto, o cable cortado o en cortocircuito",
+        "Sensor averiado o sucio de aceite",
+        "Tubo del sensor suelto, o fuga de aire",
+        "Otro sensor averiado que comparte la alimentación",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Manguitos de admisión y del turbo: sueltos o rajados",
+        "Si salen códigos de varios sensores a la vez: puede ser una alimentación común"
+      ],
+      "para_el_taller": "Tengo un P0105. Que revisen el conector, el cable y el tubo del sensor antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "abda34a91a7a714c"
+      }
+    },
+    {
       "codigo": "P0106",
       "titulo": "El sensor de presión de admisión da una lectura que no cuadra",
       "resumen": "Este sensor mide la presión del aire que entra al motor. Su lectura no encaja con las demás. A menudo el sensor está bien y lo que hay es una fuga de aire. El coche puede dudar al acelerar, gastar más o entrar en modo de emergencia.",
@@ -756,6 +783,32 @@
       }
     },
     {
+      "codigo": "P0115",
+      "titulo": "Fallo en el sensor de temperatura del motor",
+      "resumen": "La centralita no recibe una señal válida de la temperatura del motor y usa un valor calculado. El ventilador puede funcionar siempre, y el motor gastar más o arrancar peor. Lo importante: mientras falle, no puedes fiarte de la aguja de temperatura.",
+      "gravedad": "media",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Conector flojo u oxidado",
+        "Cable cortado o pelado",
+        "Sensor averiado",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Con el motor frío, el nivel del refrigerante",
+        "Si ves vapor o hueles a refrigerante, para y apaga el motor"
+      ],
+      "para_el_taller": "Tengo un P0115. Que revisen el conector y el cable antes de cambiar el sensor de temperatura.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "01b5f9b7b5a2ed62"
+      }
+    },
+    {
       "codigo": "P0116",
       "titulo": "El sensor de temperatura del motor da una lectura que no cuadra",
       "resumen": "La temperatura que marca el sensor no es creíble. Lo más habitual es que marque más calor del real cuando el motor está frío. Muchas veces no se nota, aunque puede costarle arrancar en frío o gastar más. Mientras dure, no te fíes del todo de la aguja.",
@@ -834,6 +887,32 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "b7c986dd80db279b"
+      }
+    },
+    {
+      "codigo": "P0120",
+      "titulo": "Fallo en el sensor de posición de la mariposa",
+      "resumen": "La centralita no recibe una señal válida de la posición de la mariposa, que regula el aire que entra al motor. Muchos coches entran en modo de emergencia: poca fuerza y mala respuesta al acelerador. También puede dar tirones.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Conector de la mariposa flojo u oxidado, o cable cortado",
+        "Sensor o cuerpo de mariposa averiado",
+        "Otro sensor averiado que comparte la alimentación",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si el coche casi no responde al acelerador, no entres en vías rápidas",
+        "Si salen códigos de varios sensores a la vez: puede ser una alimentación común"
+      ],
+      "para_el_taller": "Tengo un P0120. Que revisen el conector y el cableado de la mariposa antes de cambiarla.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "a480fac9f7439706"
       }
     },
     {
@@ -1266,6 +1345,111 @@
       }
     },
     {
+      "codigo": "P0151",
+      "titulo": "La sonda lambda delantera de la bancada 2 da una señal demasiado baja",
+      "resumen": "Lo mismo que el P0131, en la otra mitad del motor (solo en motores con dos colectores de escape). La señal de la sonda está por debajo de lo normal, casi siempre por el cable o por la propia sonda. El motor deja de ajustar la mezcla: gasta y contamina más.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Cable de la sonda en cortocircuito, por ejemplo por rozar con el escape",
+        "Sonda averiada o contaminada",
+        "Fuga grande de escape antes de la sonda, o fallos de encendido",
+        "Conector mojado u oxidado"
+      ],
+      "que_revisar": [
+        "Si hay también códigos de fallos de encendido o de mezcla: arréglalos primero",
+        "Si se oye un soplido en el escape con el motor frío"
+      ],
+      "para_el_taller": "Tengo un P0151. Que revisen el cable de la sonda y las fugas de escape antes de cambiarla.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "6b2e44c02c0cd0c0"
+      }
+    },
+    {
+      "codigo": "P0153",
+      "titulo": "La sonda lambda delantera de la bancada 2 responde lenta",
+      "resumen": "Lo mismo que el P0133, en la otra mitad del motor (solo en motores con dos colectores de escape). La sonda tarda demasiado en notar los cambios de mezcla. El coche suele ir casi igual, pero gasta y contamina algo más. Si dura, puede aparecer el P0430.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Sonda envejecida o contaminada por hollín, aceite, refrigerante o silicona",
+        "Fuga en el escape antes de la sonda",
+        "Calefactor de la sonda débil",
+        "Problema de mezcla: toma de aire, inyectores, presión de combustible o caudalímetro",
+        "Cableado con resistencia o sonda de recambio que no es equivalente"
+      ],
+      "que_revisar": [
+        "Si hay también códigos de mezcla, como el P0174 o el P0175: arréglalos primero",
+        "Si se oye un soplido en el escape con el motor frío"
+      ],
+      "para_el_taller": "Tengo un P0153. Que descarten fugas de escape y problemas de mezcla antes de cambiar la sonda.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "d77f8595a569d722"
+      }
+    },
+    {
+      "codigo": "P0155",
+      "titulo": "No funciona el calefactor de la sonda lambda delantera de la bancada 2",
+      "resumen": "Lo mismo que el P0135, en la otra mitad del motor (solo en motores con dos colectores de escape). La resistencia que calienta la sonda no funciona. En frío, el motor tarda más en ajustar la mezcla: gasta y contamina más.",
+      "gravedad": "media",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Resistencia de la sonda fundida: hay que cambiar la sonda",
+        "Fusible o relé del calefactor",
+        "Cable o conector cortado, oxidado o en cortocircuito",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si sale también el P0135: puede ser un fusible que comparten las dos sondas",
+        "El fusible de las sondas, si el manual dice cuál es"
+      ],
+      "para_el_taller": "Tengo un P0155. Que miren el fusible y el cableado antes de cambiar la sonda.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "06e6af96bc7cf036"
+      }
+    },
+    {
+      "codigo": "P0161",
+      "titulo": "No funciona el calefactor de la sonda lambda trasera de la bancada 2",
+      "resumen": "Lo mismo que el P0141, en la otra mitad del motor (solo en motores con dos colectores de escape). La resistencia que calienta la sonda no funciona. No afecta a la conducción, pero mientras tanto el coche no puede comprobar ese catalizador.",
+      "gravedad": "baja",
+      "conduccion": "puedes_seguir",
+      "causas": [
+        "Resistencia de la sonda fundida: hay que cambiar la sonda",
+        "Cable, conector o fusible del calefactor cortado u oxidado",
+        "Cortocircuito en el calefactor",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si sale también el P0141: puede ser un fusible que comparten las dos sondas",
+        "El fusible de las sondas, si el manual dice cuál es"
+      ],
+      "para_el_taller": "Tengo un P0161. Que miren el fusible y el cableado antes de cambiar la sonda trasera.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "b6a36111a5458fbe"
+      }
+    },
+    {
       "codigo": "P0171",
       "titulo": "La mezcla va pobre en la bancada 1",
       "resumen": "La centralita está añadiendo más combustible del normal para compensar. Entra más aire del que mide o llega menos combustible del que debería. El coche puede ir a tirones o ralentí inestable.",
@@ -1590,6 +1774,62 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "575f24292257f61f"
+      }
+    },
+    {
+      "codigo": "P0205",
+      "titulo": "Fallo eléctrico en el inyector del cilindro 5",
+      "resumen": "La centralita no consigue controlar el inyector del cilindro 5, casi siempre por el conector o el cable. Ese cilindro puede dejar de funcionar: el motor vibra, pierde fuerza y puede entrar en modo de emergencia. Si el testigo parpadea, para en cuanto puedas.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Conector del inyector flojo, oxidado o con un pin roto",
+        "Inyector averiado",
+        "Cable cortado o pelado, por calor o por roedores",
+        "Fusible o relé de los inyectores",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si sale también el P0305",
+        "Si salen códigos de varios inyectores: puede ser un fusible común",
+        "Si huele a combustible, no arranques: pide asistencia"
+      ],
+      "para_el_taller": "Tengo un P0205. Que revisen el conector y el cable del inyector antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "7d31f4b32b4b9ab2"
+      }
+    },
+    {
+      "codigo": "P0206",
+      "titulo": "Fallo eléctrico en el inyector del cilindro 6",
+      "resumen": "La centralita no consigue controlar el inyector del cilindro 6, casi siempre por el conector o el cable. Ese cilindro puede dejar de funcionar: el motor vibra, pierde fuerza y puede entrar en modo de emergencia. Si el testigo parpadea, para en cuanto puedas.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Conector del inyector flojo, oxidado o con un pin roto",
+        "Inyector averiado",
+        "Cable cortado o pelado, por calor o por roedores",
+        "Fusible o relé de los inyectores",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si sale también el P0306",
+        "Si salen códigos de varios inyectores: puede ser un fusible común",
+        "Si huele a combustible, no arranques: pide asistencia"
+      ],
+      "para_el_taller": "Tengo un P0206. Que revisen el conector y el cable del inyector antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "1ae9e77b37011aec"
       }
     },
     {
@@ -2003,6 +2243,62 @@
       }
     },
     {
+      "codigo": "P0305",
+      "titulo": "El cilindro 5 tiene fallos de encendido",
+      "resumen": "El cilindro 5 no quema bien la mezcla. Lo notas como tirones, vibraciones o falta de fuerza. Como solo es uno, lo habitual es la bobina, la bujía o el inyector de ese cilindro. Si el testigo parpadea, para en cuanto puedas para no dañar el catalizador.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Bobina del cilindro 5 averiada o su conector en mal estado",
+        "Bujía del cilindro 5 gastada, sucia o agrietada",
+        "Inyector del cilindro 5 sucio, con fugas o mal controlado",
+        "Compresión baja en el cilindro 5 o una toma de aire cercana",
+        "Agua o aceite en el hueco de la bujía"
+      ],
+      "que_revisar": [
+        "Si el testigo está fijo o parpadea",
+        "Cuándo se cambiaron las bujías",
+        "Si huele a gasolina sin quemar"
+      ],
+      "para_el_taller": "Tengo un P0305. Una prueba rápida es cambiar la bobina de cilindro y ver si el fallo la sigue.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "901db060d9d99ff7"
+      }
+    },
+    {
+      "codigo": "P0306",
+      "titulo": "El cilindro 6 tiene fallos de encendido",
+      "resumen": "El cilindro 6 no quema bien la mezcla. Lo notas como tirones, vibraciones o falta de fuerza. Como solo es uno, lo habitual es la bobina, la bujía o el inyector de ese cilindro. Si el testigo parpadea, para en cuanto puedas para no dañar el catalizador.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Bobina del cilindro 6 averiada o su conector en mal estado",
+        "Bujía del cilindro 6 gastada, sucia o agrietada",
+        "Inyector del cilindro 6 sucio, con fugas o mal controlado",
+        "Compresión baja en el cilindro 6 o una toma de aire cercana",
+        "Agua o aceite en el hueco de la bujía"
+      ],
+      "que_revisar": [
+        "Si el testigo está fijo o parpadea",
+        "Cuándo se cambiaron las bujías",
+        "Si huele a gasolina sin quemar"
+      ],
+      "para_el_taller": "Tengo un P0306. Una prueba rápida es cambiar la bobina de cilindro y ver si el fallo la sigue.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "dfd9d493156ba726"
+      }
+    },
+    {
       "codigo": "P0313",
       "titulo": "Fallos de encendido con el depósito casi vacío",
       "resumen": "El motor ha dado tirones con muy poco combustible. Con el depósito casi vacío, la bomba puede coger aire en curvas o cuestas. Reposta cuanto antes. Si los tirones siguen después, hay otra avería y toca taller.",
@@ -2027,6 +2323,33 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "74d1db8f8eb9d914"
+      }
+    },
+    {
+      "codigo": "P0316",
+      "titulo": "Fallos de encendido justo después de arrancar",
+      "resumen": "El motor falla en las primeras vueltas tras arrancar y luego suele ir bien. Es típico de la humedad en las bujías o las bobinas, sobre todo en frío. Si el testigo parpadea, para en cuanto puedas para no dañar el catalizador.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Agua o humedad en el hueco de las bujías o en las bobinas",
+        "Inyectores que gotean con el motor apagado",
+        "Bujías gastadas o sucias",
+        "Sensor de temperatura que mide mal, o software"
+      ],
+      "que_revisar": [
+        "Si solo pasa en frío o tras lluvia o un lavado de motor: díselo al taller",
+        "Si huele a gasolina al arrancar",
+        "Cuándo se cambiaron las bujías"
+      ],
+      "para_el_taller": "Tengo un P0316. Que miren si hay agua en las bujías y si algún inyector gotea.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "4f24f1d48099be40"
       }
     },
     {
@@ -2378,6 +2701,61 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "4e012dba0717ee20"
+      }
+    },
+    {
+      "codigo": "P0355",
+      "titulo": "Fallo eléctrico en la bobina de encendido E",
+      "resumen": "La centralita no consigue controlar una bobina, la pieza que da la chispa. La E suele ser la del cilindro 5, aunque depende de la marca. Ese cilindro falla: tirones, vibraciones y menos fuerza. Si sigues mucho así, puedes dañar el catalizador.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Bobina E averiada",
+        "Conector de la bobina oxidado, mojado o con un pin suelto",
+        "Cable cortado o pelado",
+        "Fusible o relé de las bobinas, si salen varios códigos a la vez",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si el testigo parpadea, para en cuanto puedas",
+        "Si sale también el P0305",
+        "Si salen códigos de varias bobinas: díselo al taller"
+      ],
+      "para_el_taller": "Tengo un P0355. Que revisen el conector y prueben a cambiar la bobina de cilindro antes de comprar una.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "bf8be665b1ee80bd"
+      }
+    },
+    {
+      "codigo": "P0356",
+      "titulo": "Fallo eléctrico en la bobina de encendido F",
+      "resumen": "La centralita no consigue controlar una bobina, la pieza que da la chispa. La F suele ser la del cilindro 6, aunque depende de la marca. Ese cilindro falla: tirones, vibraciones y menos fuerza. Si sigues mucho así, puedes dañar el catalizador.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Bobina F averiada",
+        "Conector de la bobina oxidado, mojado o con un pin suelto",
+        "Cable cortado o pelado",
+        "Fallo en la centralita o su software"
+      ],
+      "que_revisar": [
+        "Si el testigo parpadea, para en cuanto puedas",
+        "Si sale también el P0306",
+        "Si salen códigos de varias bobinas: díselo al taller"
+      ],
+      "para_el_taller": "Tengo un P0356. Que revisen el conector y prueben a cambiar la bobina de cilindro antes de comprar una.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "887b3eb3ccf0e28e"
       }
     },
     {
@@ -2950,6 +3328,110 @@
       }
     },
     {
+      "codigo": "P0457",
+      "titulo": "El tapón del depósito está mal cerrado",
+      "resumen": "El coche ha detectado una fuga de vapores de gasolina y la achaca al tapón del depósito. Suele aparecer después de repostar. No afecta a la conducción. Ciérralo bien: el testigo puede tardar varios trayectos en apagarse.",
+      "gravedad": "baja",
+      "conduccion": "puedes_seguir",
+      "causas": [
+        "Tapón mal cerrado u olvidado",
+        "Junta del tapón gastada, o tapón que no es el suyo",
+        "Boca del depósito dañada",
+        "Válvula de ventilación atascada abierta"
+      ],
+      "que_revisar": [
+        "Que el tapón cierre hasta hacer clic y su junta esté entera",
+        "Si huele mucho a gasolina con el tapón bien cerrado, no lo dejes: llévalo al taller"
+      ],
+      "para_el_taller": "Tengo un P0457 y el tapón está bien cerrado. Que miren la boca del depósito y hagan una prueba de humo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "9f2e1edeb8b985c7"
+      }
+    },
+    {
+      "codigo": "P0460",
+      "titulo": "Fallo en el sensor de nivel de combustible",
+      "resumen": "El sensor que mide cuánto combustible queda no da una señal válida. El indicador puede quedarse fijo, dar saltos o marcar mal, y el aviso de reserva puede no encenderse. El riesgo es quedarte tirado sin combustible.",
+      "gravedad": "baja",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Sensor gastado o flotador atascado",
+        "Cable o conector del depósito cortado u oxidado",
+        "El cuadro u otra centralita envían un valor erróneo",
+        "Repostar poco y a menudo, o llenar de más, en algunos coches"
+      ],
+      "que_revisar": [
+        "No te fíes del indicador: reposta antes y calcula por los kilómetros",
+        "Si el indicador se queda fijo o da saltos"
+      ],
+      "para_el_taller": "Tengo un P0460. Que revisen el conector del depósito antes de cambiar el sensor de nivel.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "6f0830f082931637"
+      }
+    },
+    {
+      "codigo": "P0461",
+      "titulo": "El nivel de combustible no cuadra con lo que gasta el coche",
+      "resumen": "Has gastado combustible y el sensor de nivel apenas ha cambiado, o su señal da saltos. El indicador puede marcar mal, y el riesgo es quedarte tirado. A veces no hay avería: pasa al repostar poco y a menudo o al llenar de más.",
+      "gravedad": "baja",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Sensor gastado o sucio, o flotador atascado",
+        "Flotador o depósito deformados",
+        "Llenar de más o repostar poco y a menudo",
+        "Mal contacto en un conector"
+      ],
+      "que_revisar": [
+        "No te fíes del indicador: reposta antes y calcula por los kilómetros",
+        "Si sueles repostar poco y a menudo: díselo al taller"
+      ],
+      "para_el_taller": "Tengo un P0461. Que comprueben el sensor de nivel y su conector antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "870e276518dad883"
+      }
+    },
+    {
+      "codigo": "P0462",
+      "titulo": "La señal del nivel de combustible es demasiado baja",
+      "resumen": "La señal del sensor que mide cuánto combustible queda está por debajo del mínimo, casi siempre por un cable en cortocircuito. El indicador puede quedarse fijo o marcar mal, y el aviso de reserva no ser fiable. El riesgo es quedarte tirado sin combustible.",
+      "gravedad": "baja",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Cable en cortocircuito, pelado en los bajos o en el depósito",
+        "Sensor de nivel averiado",
+        "Agua u óxido en el conector del depósito",
+        "Fallo en la centralita que lee la señal"
+      ],
+      "que_revisar": [
+        "No te fíes del indicador: reposta antes y calcula por los kilómetros",
+        "Si has dado un golpe en los bajos hace poco"
+      ],
+      "para_el_taller": "Tengo un P0462. Que revisen el cable y el conector del depósito antes de cambiar el sensor de nivel.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "7ea2a6dd2e36cad4"
+      }
+    },
+    {
       "codigo": "P0463",
       "titulo": "El sensor de nivel de combustible falla",
       "resumen": "La señal del sensor que mide cuánto combustible queda pasa del máximo. El indicador puede quedarse fijo, dar saltos o marcar mal, y el aviso de reserva puede no encenderse. El riesgo es quedarte tirado sin combustible.",
@@ -3031,6 +3513,33 @@
       }
     },
     {
+      "codigo": "P0496",
+      "titulo": "Entran vapores de gasolina al motor cuando no toca",
+      "resumen": "El coche guarda los vapores del depósito y los quema abriendo una válvula. Pasan aunque la válvula debería estar cerrada, casi siempre porque no cierra bien. Es típico que le cueste arrancar justo después de repostar. También puede ir mal al ralentí.",
+      "gravedad": "baja",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Válvula de purga que no cierra",
+        "Válvula o filtro de ventilación obstruidos",
+        "Tubo de vapores doblado u obstruido",
+        "Sensor de presión del depósito que mide mal"
+      ],
+      "que_revisar": [
+        "Si le cuesta arrancar justo después de repostar",
+        "Si al abrir el tapón del depósito se oye que entra aire con fuerza",
+        "Si sale también el P0172: la mezcla va rica y conviene no dejarlo"
+      ],
+      "para_el_taller": "Tengo un P0496. Que comprueben si la válvula de purga cierra bien.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "fb427bb9f17fc64d"
+      }
+    },
+    {
       "codigo": "P0500",
       "titulo": "No llega bien la señal de velocidad",
       "resumen": "La centralita no recibe bien la velocidad del coche. El velocímetro puede marcar cero o dar saltos, el control de crucero deja de funcionar y un cambio automático puede ir a golpes. En muchos coches la señal viene del ABS: si su testigo está encendido, frena con más distancia.",
@@ -3082,6 +3591,33 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "51f34155840a9ee7"
+      }
+    },
+    {
+      "codigo": "P0504",
+      "titulo": "Las dos señales del pedal de freno no coinciden",
+      "resumen": "El interruptor del pedal de freno da dos señales, y una contradice a la otra. Las luces de freno pueden no encenderse o quedarse siempre encendidas, y un cambio automático puede no salir de P. Los frenos en sí siguen frenando. Comprueba las luces antes de circular.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Interruptor del pedal averiado",
+        "Interruptor mal ajustado, o su tope gastado",
+        "Cable, conector o fusible de las luces de freno",
+        "Humedad en la caja de fusibles"
+      ],
+      "que_revisar": [
+        "Pide a alguien que mire las luces de freno mientras pisas: si no se encienden, no circules",
+        "El fusible de las luces de freno, si el manual dice cuál es",
+        "No uses el control de crucero"
+      ],
+      "para_el_taller": "Tengo un P0504. Que ajusten o cambien el interruptor del pedal de freno y comprueben las luces.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "e9c82e2314cc99e5"
       }
     },
     {
@@ -3352,6 +3888,33 @@
       }
     },
     {
+      "codigo": "P0560",
+      "titulo": "La tensión eléctrica del coche no es la correcta",
+      "resumen": "Una centralita recibe una tensión demasiado baja o demasiado alta. Suele ser la batería o el alternador. Si la batería no se carga, el coche puede pararse o no volver a arrancar.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Batería floja o averiada",
+        "Alternador o regulador que carga poco o de más",
+        "Arranque con un equipo de 24 V",
+        "Bornes o masa oxidados o flojos"
+      ],
+      "que_revisar": [
+        "Si está encendido el testigo de la batería",
+        "Que los bornes de la batería estén limpios y apretados, con el motor apagado",
+        "Si huele a quemado o la batería está hinchada, para, apaga el motor y pide asistencia"
+      ],
+      "para_el_taller": "Tengo un P0560. Que prueben la batería y midan la carga del alternador.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "32d1cd0c30b639f6"
+      }
+    },
+    {
       "codigo": "P0562",
       "titulo": "La batería no se está cargando bien",
       "resumen": "Con el motor en marcha, la tensión eléctrica del coche es demasiado baja. Suele fallar el alternador o la batería. Si la batería se agota, el coche se para y puede perder la ayuda de la dirección.",
@@ -3433,6 +3996,33 @@
       }
     },
     {
+      "codigo": "P0600",
+      "titulo": "Fallo de comunicación dentro de una centralita",
+      "resumen": "Ha fallado la comunicación entre dos partes de una centralita, o entre la del motor y la del cambio. Por seguridad, el coche puede limitar la fuerza o las revoluciones, o cambiar a golpes. No siempre hay que cambiar la centralita.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Avería interna de la centralita",
+        "Software con errores: puede haber una actualización",
+        "Cable entre la centralita del motor y la del cambio, en algunos coches",
+        "Tensión baja, o mala alimentación o masa",
+        "Avería en la centralita del cambio"
+      ],
+      "que_revisar": [
+        "Si sale también el P0562: mira antes la batería y el alternador",
+        "Si el coche ha perdido fuerza de golpe, no entres en vías rápidas"
+      ],
+      "para_el_taller": "Tengo un P0600. Que comprueben la batería, las masas y las actualizaciones antes de cambiar la centralita.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "dc8f0eabd5b374c9"
+      }
+    },
+    {
       "codigo": "P0601",
       "titulo": "La memoria de una centralita tiene errores",
       "resumen": "Una centralita ha comprobado su propio programa y ha encontrado datos dañados. Muchas veces el coche va igual, pero puede entrar en modo de emergencia o no arrancar. A menudo se arregla reprogramándola, sin cambiar la pieza.",
@@ -3482,6 +4072,33 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "184aa2d326b264f8"
+      }
+    },
+    {
+      "codigo": "P0604",
+      "titulo": "La memoria de trabajo de una centralita falla",
+      "resumen": "Una centralita ha comprobado su memoria de trabajo y ha encontrado errores. El coche puede calarse a ratos, no arrancar, ir con poca fuerza o quedarse en una marcha. Muchas veces es la propia centralita, pero antes hay que descartar la batería y las masas.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Avería interna de la centralita",
+        "Tensión baja, o mala alimentación o masa",
+        "Software con errores: puede haber una actualización",
+        "Humedad u óxido en la centralita o en su conector"
+      ],
+      "que_revisar": [
+        "Si se ha calado alguna vez en marcha: mejor llévalo en grúa",
+        "Si la batería es vieja o se ha descargado hace poco",
+        "Si ha entrado agua en el coche"
+      ],
+      "para_el_taller": "Tengo un P0604. Que me digan qué centralita lo da y comprueben la alimentación antes de cambiarla.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "63fead421a2bc50b"
       }
     },
     {
@@ -3563,6 +4180,61 @@
       }
     },
     {
+      "codigo": "P0615",
+      "titulo": "Fallo en el relé del motor de arranque",
+      "resumen": "La centralita no controla bien el relé que acciona el motor de arranque. En marcha el coche va normal, pero puede no volver a arrancar cuando lo apagues. El arranque y parada automáticos dejan de funcionar.",
+      "gravedad": "media",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Relé de arranque averiado",
+        "Cable cortado, pelado o pellizcado, o conector oxidado",
+        "Masa, fusible o alimentación del relé",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si algunas veces no gira al arrancar",
+        "Ve directo al taller sin apagar el motor por el camino",
+        "Desactiva el arranque y parada automáticos, si el coche tiene botón"
+      ],
+      "para_el_taller": "Tengo un P0615. Que comprueben el relé de arranque, su fusible y el cableado antes de cambiar el motor de arranque.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "fde7d23c7195a53e"
+      }
+    },
+    {
+      "codigo": "P0620",
+      "titulo": "Fallo en el control del alternador",
+      "resumen": "La centralita no se entiende con el alternador, que carga la batería. Puede cargar mal o no cargar. Si la batería se agota, el coche se para. A veces no se nota nada hasta que no arranca.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Conector o cable del alternador oxidado, cortado o pelado",
+        "Alternador o regulador averiado",
+        "Batería descargada o averiada",
+        "Correa floja o gastada",
+        "Fallo en una centralita o su software"
+      ],
+      "que_revisar": [
+        "Si está encendido el testigo de la batería",
+        "La correa del alternador, con el motor apagado: grietas o que falte",
+        "Si se enciende a la vez el aviso de temperatura, para: puede haberse roto la correa"
+      ],
+      "para_el_taller": "Tengo un P0620. Que midan la carga y revisen el conector del alternador antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "0f7cd7c6e37529b2"
+      }
+    },
+    {
       "codigo": "P0627",
       "titulo": "Fallo eléctrico en la bomba de combustible",
       "resumen": "El circuito que alimenta la bomba de combustible falla. Si la bomba se para, el coche se para en marcha o no arranca. También puede quedarse corto de fuerza al acelerar.",
@@ -3618,6 +4290,32 @@
       }
     },
     {
+      "codigo": "P0641",
+      "titulo": "Falla la alimentación de varios sensores",
+      "resumen": "La centralita alimenta varios sensores con una misma línea de corriente, y su tensión no es estable. Con que falle uno, fallan todos, así que pueden salir muchos códigos a la vez por una sola avería. El coche suele quedarse con poca fuerza.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Un sensor o su cable en cortocircuito",
+        "Cable de señal en contacto con corriente",
+        "Cable dañado por roce, roedores o agua",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si salen muchos códigos de golpe: no cambies piezas por cada uno",
+        "Si el coche ha perdido fuerza de golpe, no entres en vías rápidas"
+      ],
+      "para_el_taller": "Tengo un P0641. Que desconecten los sensores uno a uno para encontrar el que falla.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "f7260103007f0b12"
+      }
+    },
+    {
       "codigo": "P0642",
       "titulo": "La alimentación de varios sensores es demasiado baja",
       "resumen": "La centralita alimenta varios sensores con una misma línea de corriente, y su tensión es baja. Con que falle uno, fallan todos, así que pueden salir muchos códigos a la vez por una sola avería. El coche suele quedarse con poca fuerza.",
@@ -3641,6 +4339,33 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "ecf1fc1006d534f6"
+      }
+    },
+    {
+      "codigo": "P0643",
+      "titulo": "La alimentación de varios sensores es demasiado alta",
+      "resumen": "La centralita alimenta varios sensores con una misma línea de corriente, y su tensión es más alta de lo normal: hay un cable en contacto con la batería. Puede estropear los sensores. Salen varios códigos a la vez y el coche suele quedarse con poca fuerza.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Cable de alimentación en contacto con la batería",
+        "Cable de señal de un sensor en contacto con corriente",
+        "Sensor averiado",
+        "Fallo en la centralita"
+      ],
+      "que_revisar": [
+        "Si se ha instalado hace poco algún accesorio eléctrico: díselo al taller",
+        "Si salen muchos códigos de golpe: no cambies piezas por cada uno",
+        "Si el coche ha perdido fuerza de golpe, no entres en vías rápidas"
+      ],
+      "para_el_taller": "Tengo un P0643. Que busquen el cable en contacto con la batería antes de cambiar sensores.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "cabcb963cee4f81d"
       }
     },
     {
@@ -3771,6 +4496,58 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "27a8c0b699fc9c8b"
+      }
+    },
+    {
+      "codigo": "P0675",
+      "titulo": "No funciona el calentador del cilindro 5",
+      "resumen": "Los calentadores ayudan a arrancar un diésel en frío. El del cilindro 5 no funciona, casi siempre porque está fundido. En frío puede costarle más arrancar, vibrar y echar humo blanco. En caliente no suele notarse.",
+      "gravedad": "baja",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Calentador del cilindro 5 fundido",
+        "Conector flojo u oxidado, o cable cortado",
+        "Alimentación o masa del módulo, si salen varios cilindros a la vez",
+        "Módulo de los calentadores averiado o su software"
+      ],
+      "que_revisar": [
+        "Si le cuesta arrancar solo en frío",
+        "Si salen también códigos de otros calentadores: puede ser el módulo"
+      ],
+      "para_el_taller": "Tengo un P0675. Que midan ese calentador y me digan si conviene cambiar todos a la vez.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "707bc5d4c0223d15"
+      }
+    },
+    {
+      "codigo": "P0676",
+      "titulo": "No funciona el calentador del cilindro 6",
+      "resumen": "Los calentadores ayudan a arrancar un diésel en frío. El del cilindro 6 no funciona, casi siempre porque está fundido. En frío puede costarle más arrancar, vibrar y echar humo blanco. En caliente no suele notarse.",
+      "gravedad": "baja",
+      "conduccion": "con_precaucion",
+      "causas": [
+        "Calentador del cilindro 6 fundido",
+        "Conector flojo u oxidado, o cable cortado",
+        "Alimentación o masa del módulo, si salen varios cilindros a la vez",
+        "Módulo de los calentadores averiado o su software"
+      ],
+      "que_revisar": [
+        "Si le cuesta arrancar solo en frío",
+        "Si salen también códigos de otros calentadores: puede ser el módulo"
+      ],
+      "para_el_taller": "Tengo un P0676. Que midan ese calentador y me digan si conviene cambiar todos a la vez.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "77ab68c807c5fe6c"
       }
     },
     {
@@ -4250,6 +5027,32 @@
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
         "huella": "94aaad1770e25ee2"
+      }
+    },
+    {
+      "codigo": "P2127",
+      "titulo": "La señal del segundo sensor del acelerador es demasiado baja",
+      "resumen": "El pedal del acelerador lleva dos sensores que se vigilan entre sí, y la señal del segundo queda por debajo del mínimo. Por seguridad, la centralita limita la potencia y el coche responde más despacio al pedal.",
+      "gravedad": "alta",
+      "conduccion": "solo_al_taller",
+      "causas": [
+        "Cable en cortocircuito",
+        "Falta la alimentación del sensor",
+        "Sensor del pedal gastado",
+        "Conector del pedal flojo u oxidado"
+      ],
+      "que_revisar": [
+        "Si el coche casi no responde al acelerador, no entres en vías rápidas",
+        "Si sale también el P2122 o el P2138: apunta al pedal o a su conector"
+      ],
+      "para_el_taller": "Tengo un P2127. Que revisen el conector y el cable del pedal antes de cambiarlo.",
+      "revision": {
+        "por": "Claude, por delegación de Adrian (ADR-0026)",
+        "fecha": "2026-12-22"
+      },
+      "origen": {
+        "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
+        "huella": "591b4f07fa671bda"
       }
     },
     {

@@ -709,7 +709,7 @@
       "titulo": "La mezcla va rica en la bancada 1",
       "resumen": "Al motor le llega más combustible del que necesita y la centralita no consigue corregirlo. Gasta más, puede oler a gasolina y, si dura, el catalizador se estropea.",
       "gravedad": "media",
-      "conduccion": "con_precaucion",
+      "conduccion": "solo_al_taller",
       "causas": [
         "Válvula de purga del cánister atascada abierta",
         "Inyector que gotea",
@@ -724,7 +724,7 @@
       "para_el_taller": "Tengo un P0172. Que revisen la válvula de purga y los inyectores.",
       "revision": {
         "por": "Claude, por delegación de Adrian (ADR-0026)",
-        "fecha": "2026-12-10"
+        "fecha": "2026-12-22"
       },
       "origen": {
         "commit": "9ba1ffa095f3140d9e21b985b322ddea3134bb60",
@@ -762,7 +762,7 @@
       "titulo": "La mezcla va rica en la bancada 2",
       "resumen": "Lo mismo que el P0172, en la otra mitad del motor (solo en motores en V). Le llega más combustible del que necesita y la centralita no consigue corregirlo. Gasta más, puede oler a gasolina y, si dura, el catalizador se estropea.",
       "gravedad": "media",
-      "conduccion": "con_precaucion",
+      "conduccion": "solo_al_taller",
       "causas": [
         "Válvula de purga del cánister atascada abierta, o cánister saturado",
         "Inyector que gotea en esa bancada",

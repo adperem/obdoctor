@@ -28,16 +28,6 @@ Los ADR completos están en el vault (`proyectos/obdoctor/decisiones/`, desde la
 - **Simulador propio de ELM327** en Swift para los tests y el coche de demostración. ELM327-emulator no sirve: es CC BY-NC-SA.
 - **Proyecto Xcode generado con XcodeGen** desde `project.yml`. El `.xcodeproj` no se versiona. No hay Mac: todo se compila y se prueba en GitHub Actions.
 
-## Estructura
-```
-project.yml                 definición del proyecto (XcodeGen)
-Obdoctor/                   app: App/, Features/<área>/, Resources/
-Packages/                   paquetes SwiftPM con la lógica (ObdNucleo, ObdTransporte, Conocimiento, Informes)
-ObdoctorTests/              tests de la app
-scripts/                    comprobaciones de CI
-docs/                       licencias, lista blanca de dependencias y, más adelante, modelo de amenazas
-```
-
 ## Comandos
 No se puede compilar en este PC (Windows). Lo que sí corre aquí (Python 3.10 o superior, solo biblioteca estándar, siempre con `-I`):
 - `python -I scripts/verificar_codigo.py`

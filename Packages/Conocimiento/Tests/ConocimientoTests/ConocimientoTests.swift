@@ -68,6 +68,15 @@ struct DatosIncluidosTests {
         #expect(explicacion.obdex?.tituloIngles.isEmpty == false)
         #expect(explicacion.ficha == nil)
         #expect(explicacion.veredicto == nil)
+        #expect(explicacion.tituloAutomatico?.isEmpty == false)
+    }
+
+    @Test func todoCodigoSinFichaTieneTituloAutomatico() {
+        #expect(base.numeroTitulosAutomaticos == base.numeroCodigos - base.numeroFichas)
+    }
+
+    @Test func conFichaNoSeUsaElTituloAutomatico() {
+        #expect(base.explicacion(de: "P0420").tituloAutomatico == nil)
     }
 
     @Test func unCodigoDeFabricanteEsDesconocido() {
@@ -140,6 +149,51 @@ struct RevisionFichasTests {
         )
         #expect(base.explicacion(de: "P0420").nivel == .borrador)
         #expect(base.explicacion(de: "P0420").veredicto == nil)
+    }
+
+    static func titulos(commit: String = Self.commit, version: Int = 1, titulo: String = "Catalizador: fallo") -> Data {
+        Data(#"{"version":\#(version),"commit":"\#(commit)","titulos":{"P0430":"\#(titulo)"}}"#.utf8)
+    }
+
+    static let obdexSinFicha = Data("""
+    {"origen":{"proyecto":"OBDex","repositorio":"r","commit":"\(commit)","licencia":"CC0-1.0","atribucion":"a"},
+     "codigos":[{"codigo":"P0430","categoria":"powertrain","titulo_en":"Catalyst","huella":"h"}]}
+    """.utf8)
+
+    @Test func elTituloAutomaticoNoDaVeredicto() throws {
+        let base = try BaseConocimiento(
+            datosOBDex: Self.obdexSinFicha,
+            datosFichas: Self.fichas(revision: "null"),
+            datosTitulos: Self.titulos()
+        )
+        let explicacion = base.explicacion(de: "P0430")
+        #expect(explicacion.nivel == .basica)
+        #expect(explicacion.tituloAutomatico == "Catalizador: fallo")
+        #expect(explicacion.veredicto == nil)
+    }
+
+    @Test func losTitulosDeOtroCommitOVaciosNoSeUsan() throws {
+        for datos in [Self.titulos(commit: "otro"), Self.titulos(titulo: "")] {
+            let base = try BaseConocimiento(
+                datosOBDex: Self.obdexSinFicha,
+                datosFichas: Self.fichas(revision: "null"),
+                datosTitulos: datos
+            )
+            #expect(base.explicacion(de: "P0430").tituloAutomatico == nil)
+            #expect(base.explicacion(de: "P0430").obdex?.tituloIngles == "Catalyst")
+        }
+    }
+
+    @Test func rechazaTitulosMalFormados() {
+        for datos in [Data("{}".utf8), Self.titulos(version: 2)] {
+            #expect(throws: ErrorConocimiento.self) {
+                try BaseConocimiento(
+                    datosOBDex: Self.obdexSinFicha,
+                    datosFichas: Self.fichas(revision: "null"),
+                    datosTitulos: datos
+                )
+            }
+        }
     }
 
     @Test func rechazaDatosMalFormados() {

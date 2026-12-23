@@ -26,6 +26,7 @@ let package = Package(
             resources: [
                 .copy("Recursos/obdex.json"),
                 .copy("Recursos/fichas-es.json"),
+                .copy("Recursos/titulos-es.json"),
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v6),

@@ -18,7 +18,7 @@ struct LicenciasView: View {
             } header: {
                 Text("Códigos de avería")
             } footer: {
-                Text("Los títulos en inglés salen de estos datos. Las fichas en español son de Obdoctor.")
+                Text("Los títulos en inglés salen de estos datos. Las fichas y las traducciones al español son de Obdoctor.")
             }
             Section("Código de terceros") {
                 Text("La app no incluye código de terceros.")

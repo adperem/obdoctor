@@ -13,7 +13,7 @@ public struct Explicacion: Sendable, Equatable {
         case revisada
         /// Ficha en español sin revisar, o revisada sobre un texto de origen que ha cambiado.
         case borrador
-        /// Solo los datos de OBDex, en inglés.
+        /// Sin ficha: el título de OBDex en inglés y su traducción automática sin revisar.
         case basica
         /// No es un código genérico: lo define el fabricante.
         case desconocida
@@ -24,6 +24,9 @@ public struct Explicacion: Sendable, Equatable {
     public let ficha: FichaCodigo?
     public let obdex: CodigoOBDex?
     public let sistema: Sistema?
+    /// Título en español generado con el glosario, sin revisar. Solo en códigos sin ficha.
+    /// Hay que enseñarlo siempre marcado como traducción automática.
+    public let tituloAutomatico: String?
 
     /// Solo existe en fichas revisadas. Ni las fichas sin revisar ni OBDex ni el modelo de IA dan veredicto.
     public var veredicto: Veredicto? {
@@ -37,23 +40,32 @@ public struct BaseConocimiento: Sendable {
     public let origen: OrigenOBDex
     private let codigos: [String: CodigoOBDex]
     private let fichas: [String: FichaCodigo]
+    private let titulos: [String: String]
 
     public var numeroCodigos: Int { codigos.count }
     public var numeroFichas: Int { fichas.count }
+    public var numeroTitulosAutomaticos: Int { titulos.count }
     public var numeroFichasRevisadas: Int { fichas.keys.count(where: { explicacion(de: $0).nivel == .revisada }) }
 
     /// Carga los datos incluidos en la app. Tarda unas décimas: llamar fuera del hilo principal.
     public static func cargar() throws(ErrorConocimiento) -> BaseConocimiento {
-        try BaseConocimiento(datosOBDex: recurso("obdex"), datosFichas: recurso("fichas-es"))
+        try BaseConocimiento(
+            datosOBDex: recurso("obdex"),
+            datosFichas: recurso("fichas-es"),
+            datosTitulos: recurso("titulos-es")
+        )
     }
 
-    public init(datosOBDex: Data, datosFichas: Data) throws(ErrorConocimiento) {
+    /// Sin `datosTitulos`, los códigos sin ficha se quedan solo con el título en inglés.
+    public init(datosOBDex: Data, datosFichas: Data, datosTitulos: Data? = nil) throws(ErrorConocimiento) {
         let decodificador = JSONDecoder()
         let obdex: ArchivoOBDex
         let archivoFichas: ArchivoFichas
+        let archivoTitulos: ArchivoTitulos?
         do {
             obdex = try decodificador.decode(ArchivoOBDex.self, from: datosOBDex)
             archivoFichas = try decodificador.decode(ArchivoFichas.self, from: datosFichas)
+            archivoTitulos = try datosTitulos.map { try decodificador.decode(ArchivoTitulos.self, from: $0) }
         } catch {
             throw ErrorConocimiento.datosNoValidos("JSON")
         }
@@ -73,9 +85,18 @@ public struct BaseConocimiento: Sendable {
             }
             fichas[ficha.codigo] = ficha
         }
+        var titulos: [String: String] = [:]
+        if let archivoTitulos {
+            guard archivoTitulos.version == 1 else { throw ErrorConocimiento.datosNoValidos("versión de los títulos") }
+            // Traducidos de otro commit de OBDex pueden no corresponder a estos códigos: no se usan.
+            if archivoTitulos.commit == obdex.origen.commit {
+                titulos = archivoTitulos.titulos.filter { !$0.value.isEmpty }
+            }
+        }
         self.origen = obdex.origen
         self.codigos = codigos
         self.fichas = fichas
+        self.titulos = titulos
     }
 
     public func explicacion(de codigo: CodigoAveria) -> Explicacion {
@@ -96,7 +117,14 @@ public struct BaseConocimiento: Sendable {
         } else {
             nivel = .desconocida
         }
-        return Explicacion(codigo: codigo, nivel: nivel, ficha: ficha, obdex: obdex, sistema: Sistema(codigo: codigo))
+        return Explicacion(
+            codigo: codigo,
+            nivel: nivel,
+            ficha: ficha,
+            obdex: obdex,
+            sistema: Sistema(codigo: codigo),
+            tituloAutomatico: nivel == .basica ? titulos[codigo] : nil
+        )
     }
 
     private static func recurso(_ nombre: String) throws(ErrorConocimiento) -> Data {
@@ -114,6 +142,12 @@ public struct BaseConocimiento: Sendable {
 private struct ArchivoOBDex: Decodable {
     let origen: OrigenOBDex
     let codigos: [CodigoOBDex]
+}
+
+private struct ArchivoTitulos: Decodable {
+    let version: Int
+    let commit: String
+    let titulos: [String: String]
 }
 
 private struct ArchivoFichas: Decodable {

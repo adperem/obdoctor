@@ -86,10 +86,21 @@ struct FichaView: View {
             Section {
                 switch explicacion.nivel {
                 case .basica:
-                    Text("Todavía no tenemos esta ficha en español. Arriba tienes la descripción técnica en inglés.")
+                    Text("Todavía no tenemos la ficha de este código.")
                 default:
                     Text("No es un código genérico: lo define cada fabricante. Tu taller puede consultarlo con el equipo de la marca.")
                 }
+            }
+        }
+
+        if explicacion.tituloAutomatico != nil, let obdex = explicacion.obdex {
+            Section {
+                TituloEnIngles(obdex: obdex)
+                    .textSelection(.enabled)
+            } header: {
+                Text("Para el taller")
+            } footer: {
+                Text("Es la descripción técnica original, en inglés. Si no cuadra con la traducción, vale esta.")
             }
         }
 
@@ -103,20 +114,35 @@ struct FichaView: View {
     }
 }
 
-/// Título en español si hay ficha; si no, el de OBDex marcado como inglés.
+/// Título de la ficha; si no hay, la traducción automática, siempre con su aviso; si tampoco, el de OBDex en inglés.
 struct TituloExplicacion: View {
     let explicacion: Explicacion
 
     var body: some View {
         if let ficha = explicacion.ficha {
             Text(ficha.titulo)
+        } else if let titulo = explicacion.tituloAutomatico {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: titulo)
+                Text("Traducción automática, sin revisar")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         } else if let obdex = explicacion.obdex {
-            Text(verbatim: obdex.tituloIngles)
-                .environment(\.locale, Locale(identifier: "en"))
-                .accessibilityLabel(Text("En inglés: \(obdex.tituloIngles)"))
+            TituloEnIngles(obdex: obdex)
         } else {
             Text("Código del fabricante")
         }
+    }
+}
+
+private struct TituloEnIngles: View {
+    let obdex: CodigoOBDex
+
+    var body: some View {
+        Text(verbatim: obdex.tituloIngles)
+            .environment(\.locale, Locale(identifier: "en"))
+            .accessibilityLabel(Text("En inglés: \(obdex.tituloIngles)"))
     }
 }
 

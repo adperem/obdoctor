@@ -32,6 +32,8 @@ jobs:
         run: python3 -I scripts/verificar_dependencias.py
       - name: Fichas de códigos frente a OBDex
         run: python3 -I scripts/verificar_conocimiento.py
+      - name: Títulos en español al día con OBDex y el glosario
+        run: python3 -I scripts/generar_titulos.py --comprobar
       - name: Script de captura y capturas sin VIN real
         run: |
           python3 -I scripts/probar_capturar_coche.py

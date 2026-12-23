@@ -91,6 +91,7 @@ public final class SesionDiagnostico {
         case conectada
         case escaneando
         case borrando
+        case enVivo
     }
 
     public private(set) var fase: Fase = .inactiva
@@ -102,6 +103,8 @@ public final class SesionDiagnostico {
     public private(set) var resultado: ResultadoEscaneo?
     /// Lo que contesta el usuario a "¿el testigo parpadea?". El OBD no lo distingue. Nil sin responder.
     public var testigoParpadea: Bool?
+    /// La última lectura en vivo. Nil hasta que llega la primera.
+    public private(set) var lecturaEnVivo: LecturaEnVivo?
     /// El último fallo. La vista lo borra al cerrar el aviso.
     public var fallo: FalloSesion?
 
@@ -119,8 +122,8 @@ public final class SesionDiagnostico {
 
     public var estaConectada: Bool { fase == .conectada || estaHablandoConElCoche }
 
-    /// Hay un escaneo o un borrado en curso.
-    public var estaHablandoConElCoche: Bool { fase == .escaneando || fase == .borrando }
+    /// Hay un escaneo, un borrado o una lectura en vivo en curso.
+    public var estaHablandoConElCoche: Bool { fase == .escaneando || fase == .borrando || fase == .enVivo }
 
     // MARK: - Conexión
 
@@ -200,6 +203,7 @@ public final class SesionDiagnostico {
         await cerrarTransporte()
         escaner = nil
         informacion = nil
+        lecturaEnVivo = nil
         tipo = nil
         fase = .inactiva
     }
@@ -231,6 +235,53 @@ public final class SesionDiagnostico {
             guard intento == este else { return }
             await terminarOperacion(con: FalloSesion(error))
         }
+    }
+
+    // MARK: - Datos en vivo
+
+    /// Lecturas seguidas que pueden fallar por errores del bus antes de darlo por perdido.
+    private static let fallosSeguidosEnVivo = 3
+
+    /// Lee los datos en vivo una y otra vez hasta que se cancela la tarea, se cierra la sesión o el coche
+    /// deja de contestar. La vista lo llama desde `.task`, que se cancela al salir de la pantalla.
+    public func seguirEnVivo(cada pausa: Duration = .milliseconds(500)) async {
+        // Al volver a la pantalla, la lectura anterior puede estar terminando.
+        while fase == .enVivo {
+            try? await Task.sleep(for: .milliseconds(50))
+            if Task.isCancelled { return }
+        }
+        guard !Task.isCancelled, fase == .conectada, let escaner else { return }
+        let este = intento
+        fallo = nil
+        lecturaEnVivo = nil
+        fase = .enVivo
+        var fallosSeguidos = 0
+        while !Task.isCancelled {
+            // En una tarea aparte, que no hereda la cancelación: cortar una petición a medias dejaría al
+            // adaptador contestando a la siguiente.
+            let lectura = await Task { () async -> Result<LecturaEnVivo, ErrorEscaner> in
+                do throws(ErrorEscaner) {
+                    return .success(try await escaner.leerEnVivo())
+                } catch {
+                    return .failure(error)
+                }
+            }.value
+            guard intento == este else { return }
+            switch lectura {
+            case .success(let nueva):
+                fallosSeguidos = 0
+                lecturaEnVivo = nueva
+            case .failure(let error):
+                fallosSeguidos += 1
+                if error != .comunicacion || fallosSeguidos >= Self.fallosSeguidosEnVivo {
+                    await terminarOperacion(con: FalloSesion(error))
+                    return
+                }
+            }
+            try? await Task.sleep(for: pausa)
+            guard intento == este else { return }
+        }
+        fase = .conectada
     }
 
     // MARK: - Borrado

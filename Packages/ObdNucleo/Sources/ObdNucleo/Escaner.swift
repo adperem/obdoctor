@@ -89,6 +89,8 @@ public actor Escaner {
     private let tiempos: TiemposEscaner
     private let reloj: @Sendable () -> Date
     public private(set) var informacion: InformacionAdaptador?
+    /// PID que admite el coche conectado. Se leen una vez por conexión: no cambian.
+    private var pidsDelCoche: Set<UInt8>?
 
     public init(canal: any CanalELM, tiempos: TiemposEscaner = TiemposEscaner(), reloj: @escaping @Sendable () -> Date = { Date() }) {
         self.canal = canal
@@ -101,6 +103,7 @@ public actor Escaner {
     /// Reinicia y configura el adaptador y busca el protocolo del coche (con el contacto puesto).
     public func conectar() async throws(ErrorEscaner) -> InformacionAdaptador {
         informacion = nil
+        pidsDelCoche = nil
         let version = try await atObligatorio(.reiniciar, tiempo: tiempos.reinicio)
         _ = try await atObligatorio(.ecoDesactivado)
         // Opcionales: el análisis de respuestas admite saltos de línea y espacios.
@@ -136,6 +139,7 @@ public actor Escaner {
     public func escanear() async throws(ErrorEscaner) -> ResultadoEscaneo {
         guard let protocolo = informacion?.protocolo else { throw ErrorEscaner.sinConectar }
         let admitidos = try await pidsAdmitidos(protocolo)
+        pidsDelCoche = admitidos
 
         let estado = try await leerPID(0x01, admitidos, protocolo, DecodificadorPID.estadoDiagnostico)
         let almacenados = try await codigos(.codigosAlmacenados, servicio: 0x03, protocolo) ?? []
@@ -171,6 +175,38 @@ public actor Escaner {
             minutosConTestigo: minutosConTestigo,
             tensionModulo: tensionModulo,
             odometro: odometro
+        )
+    }
+
+    /// Una lectura de los datos en vivo. La velocidad va primero, y la más alta que dé una centralita: si el
+    /// coche se mueve no se lee nada más.
+    public func leerEnVivo() async throws(ErrorEscaner) -> LecturaEnVivo {
+        guard let protocolo = informacion?.protocolo else { throw ErrorEscaner.sinConectar }
+        let admitidos: Set<UInt8>
+        if let pidsDelCoche {
+            admitidos = pidsDelCoche
+        } else {
+            admitidos = try await pidsAdmitidos(protocolo)
+            pidsDelCoche = admitidos
+        }
+
+        var velocidad: Int?
+        if admitidos.contains(0x0D) {
+            velocidad = try await maximo(pid: 0x0D, protocolo, DecodificadorPID.velocidad)
+        }
+        if let velocidad, velocidad > 0 {
+            return LecturaEnVivo(motor: LecturaMotor(velocidad: velocidad))
+        }
+        let revoluciones = try await leerPID(0x0C, admitidos, protocolo, DecodificadorPID.revoluciones)
+        let temperatura = try await leerPID(0x05, admitidos, protocolo, DecodificadorPID.temperaturaRefrigerante)
+        let carga = try await leerPID(0x04, admitidos, protocolo, DecodificadorPID.cargaMotor)
+        var tension = try await leerPID(0x42, admitidos, protocolo, DecodificadorPID.tensionModulo)
+        if tension == nil, case .success(let texto) = try await at(.tensionBateria) {
+            tension = RespuestaELM.tension(texto)
+        }
+        return LecturaEnVivo(
+            motor: LecturaMotor(carga: carga, temperatura: temperatura, revoluciones: revoluciones, velocidad: velocidad),
+            tension: tension
         )
     }
 

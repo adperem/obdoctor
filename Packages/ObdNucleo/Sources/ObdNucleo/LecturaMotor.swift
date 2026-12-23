@@ -34,3 +34,18 @@ public struct DatosCongelados: Equatable, Sendable {
         self.lectura = lectura
     }
 }
+
+/// Una lectura de los datos en vivo.
+public struct LecturaEnVivo: Equatable, Sendable {
+    public let motor: LecturaMotor
+    /// De la centralita o, si no la da, del adaptador. En voltios.
+    public let tension: Double?
+
+    public init(motor: LecturaMotor, tension: Double? = nil) {
+        self.motor = motor
+        self.tension = tension
+    }
+
+    /// En movimiento solo se lee la velocidad: no hay nada que mirar conduciendo.
+    public var enMovimiento: Bool { (motor.velocidad ?? 0) > 0 }
+}

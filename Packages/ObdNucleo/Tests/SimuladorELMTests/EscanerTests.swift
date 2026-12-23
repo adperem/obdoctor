@@ -255,6 +255,66 @@ struct EscanerTests {
         #expect(recibidos.allSatisfy { ListaBlanca.permite($0) })
     }
 
+    // MARK: - Datos en vivo
+
+    @Test func leeEnVivoSinEscanearAntes() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let lectura = try await escaner.leerEnVivo()
+        #expect(lectura.motor.velocidad == 0)
+        #expect(lectura.motor.revoluciones == 800)
+        #expect(lectura.motor.temperatura == 83)
+        #expect(lectura.motor.carga == 20)
+        #expect(lectura.tension == 14.22)
+        #expect(!lectura.enMovimiento)
+        let recibidos = await canal.comandosRecibidos
+        #expect(recibidos.allSatisfy { ListaBlanca.permite($0) })
+    }
+
+    /// Los PID admitidos no cambian durante la conexión: preguntarlos cada vez haría la lectura más lenta.
+    @Test func soloPreguntaUnaVezLosPIDAdmitidos() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        _ = try await escaner.leerEnVivo()
+        let antes = await canal.comandosRecibidos.filter { $0 == "0120" }.count
+        _ = try await escaner.leerEnVivo()
+        let despues = await canal.comandosRecibidos.filter { $0 == "0120" }.count
+        #expect(antes == 1)
+        #expect(despues == 1)
+    }
+
+    /// Basta con que una centralita diga que se mueve.
+    @Test func enMovimientoSoloLeeLaVelocidad() async throws {
+        var coche = CocheSimulado.gasolinaConP0420
+        coche.centralitas[1].pids[0x0D] = [0x32]
+        let canal = CanalSimulado(coche: coche)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let lectura = try await escaner.leerEnVivo()
+        #expect(lectura.enMovimiento)
+        #expect(lectura.motor == LecturaMotor(velocidad: 50))
+        #expect(lectura.tension == nil)
+        let recibidos = await canal.comandosRecibidos
+        #expect(recibidos.last == "010D")
+    }
+
+    @Test func siLaCentralitaNoDaLaTensionLaDaElAdaptador() async throws {
+        let escaner = crearEscaner(CanalSimulado(coche: .clasicoISO9141))
+        _ = try await escaner.conectar()
+        let lectura = try await escaner.leerEnVivo()
+        #expect(lectura.tension == 12.1)
+        #expect(lectura.motor.carga == nil)
+    }
+
+    @Test func leerEnVivoSinConectar() async {
+        let escaner = crearEscaner(CanalSimulado(coche: .gasolinaConP0420))
+        await #expect(throws: ErrorEscaner.sinConectar) {
+            try await escaner.leerEnVivo()
+        }
+    }
+
     // MARK: - Borrado
 
     @Test func borrarConConfirmacionYVolverAEscanear() async throws {

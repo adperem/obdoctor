@@ -102,6 +102,109 @@ struct SesionDiagnosticoTests {
         #expect(sesion.testigoParpadea == nil)
     }
 
+    // MARK: - Datos en vivo
+
+    /// Empieza a leer en vivo y espera a la primera lectura (o a que la sesión salga de esa fase).
+    private func empezarEnVivo(_ sesion: SesionDiagnostico) async -> Task<Void, Never> {
+        let tarea = Task { await sesion.seguirEnVivo(cada: .milliseconds(1)) }
+        for _ in 0..<2000 where sesion.lecturaEnVivo == nil {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        return tarea
+    }
+
+    @Test func leeEnVivoHastaQueSeCancela() async {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: .gasolinaConP0420))
+        let tarea = await empezarEnVivo(sesion)
+        #expect(sesion.lecturaEnVivo?.motor.revoluciones == 800)
+        #expect(sesion.fase == .enVivo)
+        #expect(sesion.estaConectada)
+        // Mientras tanto no se puede escanear: habría dos conversaciones con el adaptador.
+        await sesion.escanear()
+        #expect(sesion.resultado == nil)
+
+        tarea.cancel()
+        await tarea.value
+        // Salir de la pantalla no es un fallo ni cierra la sesión.
+        #expect(sesion.fase == .conectada)
+        #expect(sesion.fallo == nil)
+        await sesion.escanear()
+        #expect(sesion.resultado != nil)
+    }
+
+    @Test func alVolverALaPantallaSigueLeyendo() async {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: .gasolinaConP0420))
+        let primera = await empezarEnVivo(sesion)
+        primera.cancel()
+        // Sin esperar a que termine la primera.
+        let segunda = Task { await sesion.seguirEnVivo(cada: .milliseconds(1)) }
+        await primera.value
+        for _ in 0..<2000 where sesion.fase != .enVivo {
+            try? await Task.sleep(for: .milliseconds(1))
+        }
+        #expect(sesion.fase == .enVivo)
+        segunda.cancel()
+        await segunda.value
+        #expect(sesion.fase == .conectada)
+    }
+
+    @Test func desconectarCortaLaLecturaEnVivo() async {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: .gasolinaConP0420))
+        let tarea = await empezarEnVivo(sesion)
+        await sesion.desconectar()
+        await tarea.value
+        #expect(sesion.fase == .inactiva)
+        #expect(sesion.lecturaEnVivo == nil)
+        #expect(sesion.fallo == nil)
+    }
+
+    @Test func enVivoAguantaUnErrorSueltoDelBus() async {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: canal)
+        // Tres respuestas malas agotan los reintentos de una lectura, no la sesión.
+        for _ in 0..<3 {
+            await canal.programar(.respuesta("CAN ERROR\r\r>"), para: "010C")
+        }
+        let tarea = await empezarEnVivo(sesion)
+        #expect(sesion.lecturaEnVivo != nil)
+        #expect(sesion.fallo == nil)
+        tarea.cancel()
+        await tarea.value
+    }
+
+    @Test func enVivoSeRindeSiElBusNoSeRecupera() async {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: canal)
+        for _ in 0..<9 {
+            await canal.programar(.respuesta("CAN ERROR\r\r>"), para: "010C")
+        }
+        await sesion.seguirEnVivo(cada: .milliseconds(1))
+        #expect(sesion.fase == .conectada)
+        #expect(sesion.fallo == .comunicacion)
+    }
+
+    @Test func siSePierdeElAdaptadorEnVivoSeCierraLaSesion() async {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: canal)
+        await canal.programar(.desconexion, para: "0105")
+        await sesion.seguirEnVivo(cada: .milliseconds(1))
+        #expect(sesion.fase == .inactiva)
+        #expect(sesion.fallo == .desconectado)
+    }
+
+    @Test func enVivoSinConexionNoHaceNada() async {
+        let sesion = SesionDiagnostico()
+        await sesion.seguirEnVivo()
+        #expect(sesion.fase == .inactiva)
+        #expect(sesion.fallo == nil)
+    }
+
     // MARK: - Borrado
 
     /// Lo que hace la pantalla cuando el usuario acepta: confirma lo que está viendo.

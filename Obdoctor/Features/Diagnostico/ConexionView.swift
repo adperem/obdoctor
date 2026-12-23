@@ -8,6 +8,7 @@ import SwiftUI
 struct ConexionView: View {
     @Environment(SesionDiagnostico.self) private var sesion
     @State private var mostrarBorrado = false
+    @State private var mostrarEnVivo = false
 
     var body: some View {
         List {
@@ -16,7 +17,7 @@ struct ConexionView: View {
                 seccionConectar
             case .conectando:
                 seccionConectando
-            case .conectada, .escaneando, .borrando:
+            case .conectada, .escaneando, .borrando, .enVivo:
                 seccionConectada
             }
             if let resultado = sesion.resultado {
@@ -26,9 +27,12 @@ struct ConexionView: View {
         }
         .navigationTitle("Testigo encendido")
         .navigationBarTitleDisplayMode(.inline)
-        // Fuera de la lista: el botón desaparece durante el borrado y la pantalla tiene que seguir abierta.
+        // Fuera de la lista: los botones desaparecen mientras se habla con el coche y la pantalla tiene que seguir abierta.
         .navigationDestination(isPresented: $mostrarBorrado) {
             BorradoView()
+        }
+        .navigationDestination(isPresented: $mostrarEnVivo) {
+            EnVivoView()
         }
     }
 
@@ -107,6 +111,11 @@ struct ConexionView: View {
                 } label: {
                     Label(sesion.resultado == nil ? "Leer el coche" : "Volver a leer", systemImage: "magnifyingglass")
                         .font(.headline)
+                }
+                Button {
+                    mostrarEnVivo = true
+                } label: {
+                    Label("Ver datos en vivo", systemImage: "gauge.with.needle")
                 }
                 if let resultado = sesion.resultado, !resultado.codigosBorrables.isEmpty {
                     Button {

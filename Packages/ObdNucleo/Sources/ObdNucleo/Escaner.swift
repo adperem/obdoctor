@@ -32,6 +32,11 @@ public struct ResultadoEscaneo: Equatable, Sendable {
     public var codigosBorrables: [CodigoAveria] {
         Set((almacenados + pendientes).flatMap(\.codigos)).sorted()
     }
+
+    /// Todos los códigos que da el coche, también los permanentes, sin repetir.
+    public var codigosPresentes: [CodigoAveria] {
+        Set((almacenados + pendientes + (permanentes ?? [])).flatMap(\.codigos)).sorted()
+    }
 }
 
 public enum ErrorEscaner: Error, Equatable, Sendable {

@@ -100,6 +100,8 @@ public final class SesionDiagnostico {
     public private(set) var informacion: InformacionAdaptador?
     /// Se conserva al desconectar, para seguir viéndolo.
     public private(set) var resultado: ResultadoEscaneo?
+    /// Lo que contesta el usuario a "¿el testigo parpadea?". El OBD no lo distingue. Nil sin responder.
+    public var testigoParpadea: Bool?
     /// El último fallo. La vista lo borra al cerrar el aviso.
     public var fallo: FalloSesion?
 
@@ -182,6 +184,7 @@ public final class SesionDiagnostico {
             self.escaner = escaner
             self.informacion = informacion
             resultado = nil
+            testigoParpadea = nil
             fase = .conectada
         } catch {
             guard intento == este else { return }
@@ -220,6 +223,9 @@ public final class SesionDiagnostico {
             let resultado = try await escaner.escanear()
             guard intento == este else { return }
             self.resultado = resultado
+            // Un "no" vale para la lectura en la que se dijo: en la siguiente se vuelve a preguntar.
+            // Un "sí" se mantiene hasta que el usuario lo cambie: es lo prudente.
+            if testigoParpadea == false { testigoParpadea = nil }
             fase = .conectada
         } catch {
             guard intento == este else { return }

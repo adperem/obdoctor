@@ -1,3 +1,4 @@
+import Conocimiento
 import Foundation
 import ObdNucleo
 import ObdTransporte
@@ -49,6 +50,18 @@ struct ObdoctorTests {
         let borrado = await sesion.borrarCodigos(ConfirmacionBorrado(momento: Date(), codigosMostrados: codigos))
         #expect(borrado)
         #expect(sesion.resultado?.codigosBorrables.isEmpty == true)
+    }
+
+    /// La demostración enseña el veredicto, no un "no lo sabemos".
+    @Test(arguments: CocheDemostracion.allCases)
+    func cadaCocheDeDemostracionTieneVeredicto(coche: CocheDemostracion) async throws {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: coche.coche))
+        await sesion.escanear()
+        let resultado = try #require(sesion.resultado)
+        let general = try BaseConocimiento.cargar().veredictoGeneral(de: resultado)
+        #expect(general.veredicto != nil)
+        #expect(general.codigosSinValorar.isEmpty)
     }
 
     @Test func noHayServiciosBonjour() {

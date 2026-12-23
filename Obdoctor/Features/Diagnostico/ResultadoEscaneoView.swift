@@ -44,6 +44,8 @@ struct ResultadoEscaneoView: View {
 
     var body: some View {
         List {
+            SeccionVeredicto(resultado: resultado)
+
             if let estado = resultado.estado {
                 Section {
                     EstadoTestigo(encendido: estado.testigoEncendido)

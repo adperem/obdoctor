@@ -20,6 +20,7 @@ struct ConexionView: View {
                 seccionConectada
             }
             if let resultado = sesion.resultado {
+                SeccionVeredicto(resultado: resultado)
                 ResumenEscaneoSection(resultado: resultado)
             }
         }

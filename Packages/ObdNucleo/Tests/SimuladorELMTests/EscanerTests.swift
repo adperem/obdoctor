@@ -333,6 +333,7 @@ struct EscanerTests {
         _ = try await escaner.conectar()
         let resultado = try await escaner.escanear()
         #expect(resultado.codigosBorrables.map(\.texto) == ["P2002", "P2463"])
+        #expect(resultado.codigosPresentes.map(\.texto) == ["P0420", "P2002", "P2463"])
     }
 
     @Test func borrarSinRespuestaDelCoche() async throws {

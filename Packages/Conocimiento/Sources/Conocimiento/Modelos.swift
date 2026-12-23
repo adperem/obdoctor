@@ -11,12 +11,16 @@ public enum Gravedad: String, Codable, Sendable, CaseIterable, Comparable {
     }
 }
 
-/// La respuesta a "¿puedo seguir conduciendo?".
-public enum Conduccion: String, Codable, Sendable, CaseIterable {
+/// La respuesta a "¿puedo seguir conduciendo?", de la menos a la más estricta.
+public enum Conduccion: String, Codable, Sendable, CaseIterable, Comparable {
     case puedesSeguir = "puedes_seguir"
     case conPrecaucion = "con_precaucion"
     case soloAlTaller = "solo_al_taller"
     case paraYa = "para_ya"
+
+    public static func < (a: Conduccion, b: Conduccion) -> Bool {
+        allCases.firstIndex(of: a)! < allCases.firstIndex(of: b)!
+    }
 }
 
 public struct Veredicto: Sendable, Equatable {

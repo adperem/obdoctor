@@ -86,6 +86,22 @@ struct SesionDiagnosticoTests {
         #expect(sesion.resultado != nil)
     }
 
+    @Test func alVolverALeerSeOlvidaElNoPeroNoElSi() async {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: .gasolinaConP0420))
+        await sesion.escanear()
+        sesion.testigoParpadea = false
+        await sesion.escanear()
+        #expect(sesion.testigoParpadea == nil)
+        sesion.testigoParpadea = true
+        await sesion.escanear()
+        #expect(sesion.testigoParpadea == true)
+        // Otra conexión puede ser otro coche.
+        await sesion.desconectar()
+        await sesion.conectar(canal: CanalSimulado(coche: .dieselConFAP))
+        #expect(sesion.testigoParpadea == nil)
+    }
+
     // MARK: - Borrado
 
     /// Lo que hace la pantalla cuando el usuario acepta: confirma lo que está viendo.

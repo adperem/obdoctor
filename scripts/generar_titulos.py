@@ -178,6 +178,9 @@ class Traductor:
             return f"{mayuscula(sin_articulo(n[0]))}: las señales {m[2]} y {m[3]} no cuadran entre sí", list(n[1])
         if texto.endswith(" Correlation"):
             pareja = texto.removesuffix(" Correlation")
+            # "Starter/Generator Position Sensor" es una sola pieza, no dos.
+            if n := self.nombre(pareja):
+                return f"{mayuscula(sin_articulo(n[0]))}: las señales no cuadran entre sí", list(n[1])
             for m in re.finditer(r" - | / |/", pareja):
                 a, b = self.nombre(pareja[:m.start()]), self.nombre(pareja[m.end():])
                 if a and b:

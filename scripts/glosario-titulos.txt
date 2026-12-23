@@ -415,6 +415,19 @@ Bypass Position Sensor = el sensor de posición de la derivación
 Position Sensor Supply = la alimentación del sensor de posición
 
 [piezas]
+Auxiliary Heater = el calefactor auxiliar
+Gear Shift Lock Solenoid/Actuator @ = la electroválvula o actuador @ del bloqueo de la palanca de cambio
+Alternative Fuel Hydraulic Pressure Sensor = el sensor de presión hidráulica del combustible alternativo
+Alternative Fuel Hydraulic Pump = la bomba hidráulica del combustible alternativo
+Hybrid/EV System = el sistema híbrido o eléctrico
+Driver Display = la pantalla del conductor
+Driver Monitoring Camera = la cámara de vigilancia del conductor
+Driver Mode Select Switch = el selector de modo de conducción
+Electric Power Steering Voltage Supply = la alimentación de la dirección asistida eléctrica
+Air Suspension Solenoid Valve = la electroválvula de la suspensión neumática
+Traction Control Solenoid Valve = la electroválvula del control de tracción
+Door Open Switch = el interruptor de puerta abierta
+Brake Lamp = la luz de freno
 # Motor: árboles de levas, cigüeñal, encendido
 @ Camshaft = el árbol de levas @
 Camshaft = el árbol de levas
@@ -1173,7 +1186,7 @@ Internal Control Module Accelerator Pedal Position = la lectura del pedal del ac
 Internal Control Module Brake Signal = la lectura del freno en la centralita
 Internal Control Module Clutch Pedal = la lectura del embrague en la centralita
 Internal Control Module Coolant Temperature = la lectura del refrigerante en la centralita
-Internal Control Module Drive Motor/Generator - Engine Speed Sensor = la lectura de revoluciones en la centralita
+Internal Control Module Drive Motor/Generator - Engine Speed Sensor = la lectura de revoluciones del motor eléctrico o generador en la centralita
 Internal Control Module EEPROM = la memoria EEPROM de la centralita
 Internal Control Module Engine Air Mass = el cálculo del aire en la centralita
 Internal Control Module Engine RPM = la lectura de revoluciones en la centralita
@@ -1557,7 +1570,7 @@ Encoder = el codificador
 Device Power = la alimentación del dispositivo
 Compressor = el compresor
 Compressor Relay = el relé del compresor
-Hydraulic = ~sistema hidráulico
+Hydraulic = el sistema hidráulico
 Switch = el interruptor
 Motor = el motor eléctrico auxiliar
 Auxiliary = el sistema auxiliar

@@ -73,6 +73,16 @@ struct ResultadoEscaneoView: View {
                 )
             }
 
+            if let congelados = resultado.congelados, !congelados.lectura.estaVacia {
+                Section {
+                    FilasLecturaMotor(lectura: congelados.lectura)
+                } header: {
+                    Text("Cuando falló")
+                } footer: {
+                    Text("Lo que el coche apuntó al registrar \(congelados.codigo.texto). Al taller le ayuda a encontrar la avería.")
+                }
+            }
+
             if let estado = resultado.estado, !estado.monitores.isEmpty {
                 Section {
                     ForEach(estado.monitores, id: \.monitor) { monitor in

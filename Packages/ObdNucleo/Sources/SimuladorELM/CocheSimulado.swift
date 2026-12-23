@@ -105,8 +105,10 @@ public extension CocheSimulado {
                 ],
                 congelados: [
                     0x02: [0x04, 0x20],              // código que guardó la trama
-                    0x05: [0x5A],
-                    0x0C: [0x0B, 0xB8],
+                    0x04: [0x73],                    // carga 45 %
+                    0x05: [0x7E],                    // 86 °C
+                    0x0C: [0x1F, 0x40],              // 2000 rpm
+                    0x0D: [0x46],                    // 70 km/h
                 ],
                 codigosAlmacenados: [CodigoAveria(texto: "P0420")!],
                 codigosPermanentes: [CodigoAveria(texto: "P0420")!],

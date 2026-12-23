@@ -60,6 +60,14 @@ public enum DecodificadorPID {
         return Array(mensaje.datos.dropFirst(2))
     }
 
+    /// Bytes de datos de la respuesta al servicio 02, sin el byte de respuesta (0x42), el PID ni la trama.
+    /// Las fórmulas son las mismas que en el servicio 01.
+    public static func datosCongelados(_ mensaje: MensajeECU, pid: UInt8, trama: UInt8) throws(ErrorRespuesta) -> [UInt8] {
+        guard mensaje.datos.count >= 3, mensaje.datos[0] == 0x42 else { throw ErrorRespuesta.servicioInesperado }
+        guard mensaje.datos[1] == pid, mensaje.datos[2] == trama else { throw ErrorRespuesta.pidInesperado }
+        return Array(mensaje.datos.dropFirst(3))
+    }
+
     /// PID 00, 20, 40...: los 32 PID siguientes que admite la centralita.
     public static func pidsAdmitidos(base: UInt8, _ d: [UInt8]) throws(ErrorRespuesta) -> Set<UInt8> {
         guard d.count >= 4 else { throw ErrorRespuesta.longitudInvalida }

@@ -165,6 +165,76 @@ struct EscanerTests {
         #expect(resultado.permanentes == nil)
     }
 
+    // MARK: - Datos congelados
+
+    @Test func leeLosDatosDeCuandoFallo() async throws {
+        let escaner = crearEscaner(CanalSimulado(coche: .gasolinaConP0420))
+        _ = try await escaner.conectar()
+        let resultado = try await escaner.escanear()
+        let congelados = try #require(resultado.congelados)
+        #expect(congelados.ecu == "7E8")
+        #expect(congelados.codigo.texto == "P0420")
+        #expect(congelados.lectura.carga.map { Int($0.rounded()) } == 45)
+        #expect(congelados.lectura.temperatura == 86)
+        #expect(congelados.lectura.revoluciones == 2000)
+        #expect(congelados.lectura.velocidad == 70)
+    }
+
+    @Test(arguments: [CocheSimulado.dieselConFAP, .clasicoISO9141])
+    func sinDatosCongelados(coche: CocheSimulado) async throws {
+        let escaner = crearEscaner(CanalSimulado(coche: coche))
+        _ = try await escaner.conectar()
+        let resultado = try await escaner.escanear()
+        #expect(resultado.congelados == nil)
+    }
+
+    /// El PID 02 a cero dice que no hay trama guardada, aunque conteste.
+    @Test func conElCodigoACeroNoHayDatosCongelados() async throws {
+        var coche = CocheSimulado.gasolinaConP0420
+        coche.centralitas[0].congelados[0x02] = [0x00, 0x00]
+        let canal = CanalSimulado(coche: coche)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        let resultado = try await escaner.escanear()
+        #expect(resultado.congelados == nil)
+        let recibidos = await canal.comandosRecibidos
+        #expect(recibidos.filter { $0.hasPrefix("02") } == ["020200"])
+    }
+
+    @Test func noMezclaLosDatosDeDosCentralitas() async throws {
+        var coche = CocheSimulado.gasolinaConP0420
+        coche.centralitas[0].congelados[0x0D] = nil
+        coche.centralitas[1].congelados = [0x02: [0x07, 0x00], 0x0D: [0x14]]
+        let escaner = crearEscaner(CanalSimulado(coche: coche))
+        _ = try await escaner.conectar()
+        let resultado = try await escaner.escanear()
+        let congelados = try #require(resultado.congelados)
+        #expect(congelados.codigo.texto == "P0420")
+        #expect(congelados.lectura.velocidad == nil)
+    }
+
+    /// Un clon que no entiende la petición: el resto del escaneo tiene que salir igual.
+    @Test func siElAdaptadorNoLosEntiendeElEscaneoSigue() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        await canal.programar(.respuesta("?\r\r>"), para: "020200")
+        let resultado = try await escaner.escanear()
+        #expect(resultado.congelados == nil)
+        #expect(resultado.almacenados[0].codigos.map(\.texto) == ["P0420"])
+        #expect(resultado.vin != nil)
+    }
+
+    @Test func desconexionAlLeerLosDatosCongelados() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let escaner = crearEscaner(canal)
+        _ = try await escaner.conectar()
+        await canal.programar(.desconexion, para: "020C00")
+        await #expect(throws: ErrorEscaner.desconectado) {
+            try await escaner.escanear()
+        }
+    }
+
     @Test func desconexionDuranteElEscaneo() async throws {
         let canal = CanalSimulado(coche: .gasolinaConP0420)
         let escaner = crearEscaner(canal)

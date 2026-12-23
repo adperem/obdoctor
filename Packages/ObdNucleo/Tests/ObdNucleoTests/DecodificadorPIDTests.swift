@@ -27,6 +27,24 @@ struct DecodificadorPIDTests {
         }
     }
 
+    @Test func datosCongelados() throws {
+        let mensaje = MensajeECU(ecu: "7E8", datos: [0x42, 0x0C, 0x00, 0x1F, 0x40])
+        #expect(try DecodificadorPID.datosCongelados(mensaje, pid: 0x0C, trama: 0) == [0x1F, 0x40])
+        #expect(throws: ErrorRespuesta.pidInesperado) {
+            try DecodificadorPID.datosCongelados(mensaje, pid: 0x0D, trama: 0)
+        }
+        #expect(throws: ErrorRespuesta.pidInesperado) {
+            try DecodificadorPID.datosCongelados(mensaje, pid: 0x0C, trama: 1)
+        }
+        // Una respuesta del servicio 01 no vale: son datos de ahora, no de cuando falló.
+        #expect(throws: ErrorRespuesta.servicioInesperado) {
+            try DecodificadorPID.datosCongelados(MensajeECU(ecu: "7E8", datos: [0x41, 0x0C, 0x1F, 0x40]), pid: 0x0C, trama: 0)
+        }
+        #expect(throws: ErrorRespuesta.servicioInesperado) {
+            try DecodificadorPID.datosCongelados(MensajeECU(ecu: "7E8", datos: [0x42, 0x0C]), pid: 0x0C, trama: 0)
+        }
+    }
+
     @Test func gasolinaConTestigoYEvaporacionSinCompletar() throws {
         // A 83: testigo y 3 códigos | B 07: chispa, comunes admitidos y completos
         // C 65: catalizador, evaporación, sonda y calentador | D 04: evaporación sin completar

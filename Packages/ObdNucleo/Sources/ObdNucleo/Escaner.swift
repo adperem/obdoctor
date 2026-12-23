@@ -19,6 +19,8 @@ public struct ResultadoEscaneo: Equatable, Sendable {
     public let pendientes: [CodigosDeECU]
     /// Nil si el coche no admite el servicio 0A (los anteriores a 2010, más o menos).
     public let permanentes: [CodigosDeECU]?
+    /// Nil si ninguna centralita guardó datos al fallar, o si el adaptador no los da.
+    public let congelados: DatosCongelados?
     public let vin: VIN?
     public let kilometrosDesdeBorrado: Int?
     public let minutosDesdeBorrado: Int?
@@ -140,6 +142,8 @@ public actor Escaner {
         let pendientes = try await codigos(.codigosPendientes, servicio: 0x07, protocolo) ?? []
         let permanentes = try await codigos(.codigosPermanentes, servicio: 0x0A, protocolo)
 
+        let congelados = try await datosCongelados(protocolo)
+
         var vin: VIN?
         if let mensajes = try await pedir(.informacionVehiculo(pid: 0x02), protocolo) {
             vin = try? LectorVIN.vin(mensajes, protocolo: protocolo)
@@ -159,6 +163,7 @@ public actor Escaner {
             almacenados: almacenados,
             pendientes: pendientes,
             permanentes: permanentes,
+            congelados: congelados,
             vin: vin,
             kilometrosDesdeBorrado: kilometrosDesdeBorrado,
             minutosDesdeBorrado: minutosDesdeBorrado,
@@ -251,6 +256,53 @@ public actor Escaner {
             }
         }
         return valores.max()
+    }
+
+    /// Trama 0 del servicio 02, de la centralita principal que la tenga. El PID 02 dice qué código la guardó;
+    /// con 0x0000 no hay trama. Es un extra: si el adaptador no entiende la petición, el escaneo sigue sin ella.
+    private func datosCongelados(_ protocolo: Protocolo) async throws(ErrorEscaner) -> DatosCongelados? {
+        var origen: (ecu: String, codigo: CodigoAveria)?
+        for mensaje in try await pedirCongelado(0x02, protocolo).sorted(by: { $0.ecu < $1.ecu }) {
+            if let datos = try? DecodificadorPID.datosCongelados(mensaje, pid: 0x02, trama: 0), datos.count >= 2,
+               let codigo = CodigoAveria(datos[0], datos[1]) {
+                origen = (mensaje.ecu, codigo)
+                break
+            }
+        }
+        guard let origen else { return nil }
+        let carga = try await leerCongelado(0x04, origen.ecu, protocolo, DecodificadorPID.cargaMotor)
+        let temperatura = try await leerCongelado(0x05, origen.ecu, protocolo, DecodificadorPID.temperaturaRefrigerante)
+        let revoluciones = try await leerCongelado(0x0C, origen.ecu, protocolo, DecodificadorPID.revoluciones)
+        let velocidad = try await leerCongelado(0x0D, origen.ecu, protocolo, DecodificadorPID.velocidad)
+        return DatosCongelados(
+            ecu: origen.ecu,
+            codigo: origen.codigo,
+            lectura: LecturaMotor(carga: carga, temperatura: temperatura, revoluciones: revoluciones, velocidad: velocidad)
+        )
+    }
+
+    /// Un dato congelado de una centralita concreta: mezclar los de varias daría un momento que no existió.
+    private func leerCongelado<Valor>(
+        _ pid: UInt8,
+        _ ecu: String,
+        _ protocolo: Protocolo,
+        _ decodificar: ([UInt8]) throws(ErrorRespuesta) -> Valor
+    ) async throws(ErrorEscaner) -> Valor? {
+        for mensaje in try await pedirCongelado(pid, protocolo) where mensaje.ecu == ecu {
+            if let datos = try? DecodificadorPID.datosCongelados(mensaje, pid: pid, trama: 0), let valor = try? decodificar(datos) {
+                return valor
+            }
+        }
+        return nil
+    }
+
+    private func pedirCongelado(_ pid: UInt8, _ protocolo: Protocolo) async throws(ErrorEscaner) -> [MensajeECU] {
+        do throws(ErrorEscaner) {
+            return try await pedir(.datosCongelados(pid: pid, trama: 0), protocolo) ?? []
+        } catch {
+            guard error == .comunicacion else { throw error }
+            return []
+        }
     }
 
     private func codigos(_ comando: Comando, servicio: UInt8, _ protocolo: Protocolo) async throws(ErrorEscaner) -> [CodigosDeECU]? {

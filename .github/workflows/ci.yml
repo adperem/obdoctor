@@ -99,3 +99,29 @@ jobs:
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
             -resultBundlePath "$RUNNER_TEMP/resultados.xcresult" \
             CODE_SIGNING_ALLOWED=NO
+
+      # Para instalarla en un iPhone sin cuenta de desarrollador (ADR-0031, docs/instalar.md). Va sin firmar:
+      # la firma quien la instala. Con PRO_INCLUIDO, porque fuera de la App Store no hay compras.
+      - name: Compilar el .ipa sin firmar
+        run: |
+          xcodebuild archive \
+            -project Obdoctor.xcodeproj \
+            -scheme Obdoctor \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm" \
+            -archivePath "$RUNNER_TEMP/Obdoctor.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) PRO_INCLUIDO'
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/Obdoctor.xcarchive/Products/Applications/Obdoctor.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry Obdoctor.ipa Payload
+
+      - name: Publicar el .ipa como artefacto
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Obdoctor-sin-firmar
+          path: ${{ runner.temp }}/ipa/Obdoctor.ipa
+          if-no-files-found: error
+          retention-days: 90

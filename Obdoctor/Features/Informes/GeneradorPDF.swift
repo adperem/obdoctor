@@ -21,7 +21,6 @@ struct BloquePDF: Equatable {
 }
 
 /// Dibuja los bloques en A4, pasando de página cuando no caben.
-@MainActor
 enum GeneradorPDF {
     private static let pagina = CGRect(x: 0, y: 0, width: 595, height: 842)
     private static let margen: CGFloat = 50

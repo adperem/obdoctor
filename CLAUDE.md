@@ -30,7 +30,7 @@ Los ADR completos están en el vault (`proyectos/obdoctor/decisiones/`, desde la
 - **Proyecto Xcode generado con XcodeGen** desde `project.yml`. El `.xcodeproj` no se versiona. No hay Mac: todo se compila y se prueba en GitHub Actions.
 
 ## Comandos
-No se puede compilar en este PC (Windows). Lo que sí corre aquí (Python 3.10 o superior, solo biblioteca estándar, siempre con `-I`):
+No se puede compilar la app en este PC (Windows). Los paquetes sí se prueban aquí en Linux, con la imagen `swift:6.2` de Docker y sustituyendo en una copia `CentralBLE.swift` y `EnlaceWiFi.swift`, que usan Core Bluetooth y Network. Lo que sí corre aquí (Python 3.10 o superior, solo biblioteca estándar, siempre con `-I`):
 - `python -I scripts/verificar_codigo.py`
 - `python -I scripts/verificar_dependencias.py`
 - `python -I scripts/verificar_conocimiento.py`: fichas frente a OBDex (campos, combinaciones de gravedad y conducción, huellas de origen).

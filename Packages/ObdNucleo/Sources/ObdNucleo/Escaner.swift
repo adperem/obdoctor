@@ -210,6 +210,20 @@ public actor Escaner {
         )
     }
 
+    /// Tensión en el conector (ATRV). La contesta el adaptador, sin preguntar al coche: sirve para muestrear
+    /// rápido mientras se arranca. Nil si no la da o no se entiende.
+    public func leerTension() async throws(ErrorEscaner) -> Double? {
+        guard informacion != nil else { throw ErrorEscaner.sinConectar }
+        guard case .success(let texto) = try await at(.tensionBateria) else { return nil }
+        return RespuestaELM.tension(texto)
+    }
+
+    /// Las revoluciones más altas que dé una centralita. Nil si ninguna las da.
+    public func leerRevoluciones() async throws(ErrorEscaner) -> Double? {
+        guard let protocolo = informacion?.protocolo else { throw ErrorEscaner.sinConectar }
+        return try await maximo(pid: 0x0C, protocolo, DecodificadorPID.revoluciones)
+    }
+
     /// Borra los códigos (servicio 04) con el coche quieto y el motor parado. Sin reintentos: no se repite a ciegas.
     public func borrarCodigos(_ confirmacion: ConfirmacionBorrado) async throws(ErrorEscaner) {
         guard let protocolo = informacion?.protocolo else { throw ErrorEscaner.sinConectar }

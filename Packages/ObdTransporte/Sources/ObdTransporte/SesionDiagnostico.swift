@@ -8,6 +8,32 @@ public enum TipoConexion: Sendable, Equatable {
     case wifi
 }
 
+/// Lo visto en la tensión de la batería durante un rato.
+/// La lectura que una pantalla guarda para su informe.
+public struct LecturaParaInforme: Sendable {
+    public let resultado: ResultadoEscaneo
+    public let fecha: Date
+    public let esDemostracion: Bool
+    public let tensionBateria: Double?
+    let conexion: Int
+}
+
+public struct MedidaBateria: Equatable, Sendable {
+    public let minima: Double
+    public let maxima: Double
+    /// La media de las muestras.
+    public let media: Double
+    /// Revoluciones al terminar. Nil si el coche no las da.
+    public let revoluciones: Double?
+
+    public init(minima: Double, maxima: Double, media: Double, revoluciones: Double?) {
+        self.minima = minima
+        self.maxima = maxima
+        self.media = media
+        self.revoluciones = revoluciones
+    }
+}
+
 /// Lo que puede salir mal en una sesión, ya traducido para explicárselo al usuario.
 public enum FalloSesion: Error, Equatable, Sendable, CaseIterable {
     case bluetoothApagado
@@ -92,6 +118,7 @@ public final class SesionDiagnostico {
         case escaneando
         case borrando
         case enVivo
+        case midiendo
     }
 
     public private(set) var fase: Fase = .inactiva
@@ -101,10 +128,21 @@ public final class SesionDiagnostico {
     public private(set) var informacion: InformacionAdaptador?
     /// Se conserva al desconectar, para seguir viéndolo.
     public private(set) var resultado: ResultadoEscaneo?
+    /// De qué conexión salió `resultado`: una lectura de demostración nunca pasa por real.
+    public private(set) var tipoResultado: TipoConexion?
+    /// Cuándo se hizo `resultado`.
+    public private(set) var fechaResultado: Date?
+    @ObservationIgnored private var escaneosCompletados = 0
+    /// Cuenta las conexiones logradas.
+    public private(set) var numeroConexion = 0
     /// Lo que contesta el usuario a "¿el testigo parpadea?". El OBD no lo distingue. Nil sin responder.
     public var testigoParpadea: Bool?
     /// La última lectura en vivo. Nil hasta que llega la primera.
     public private(set) var lecturaEnVivo: LecturaEnVivo?
+    /// Lecturas en vivo recibidas. Cambia aunque los datos sean los mismos.
+    public private(set) var numeroLecturas = 0
+    /// La última tensión leída mientras se mide la batería.
+    public private(set) var tensionMedida: Double?
     /// El último fallo. La vista lo borra al cerrar el aviso.
     public var fallo: FalloSesion?
 
@@ -122,8 +160,10 @@ public final class SesionDiagnostico {
 
     public var estaConectada: Bool { fase == .conectada || estaHablandoConElCoche }
 
-    /// Hay un escaneo, un borrado o una lectura en vivo en curso.
-    public var estaHablandoConElCoche: Bool { fase == .escaneando || fase == .borrando || fase == .enVivo }
+    /// Hay un escaneo, un borrado, una lectura en vivo o una medida de la batería en curso.
+    public var estaHablandoConElCoche: Bool {
+        fase == .escaneando || fase == .borrando || fase == .enVivo || fase == .midiendo
+    }
 
     // MARK: - Conexión
 
@@ -186,8 +226,9 @@ public final class SesionDiagnostico {
             guard intento == este else { return }
             self.escaner = escaner
             self.informacion = informacion
-            resultado = nil
+            olvidarResultado()
             testigoParpadea = nil
+            numeroConexion += 1
             fase = .conectada
         } catch {
             guard intento == este else { return }
@@ -204,6 +245,7 @@ public final class SesionDiagnostico {
         escaner = nil
         informacion = nil
         lecturaEnVivo = nil
+        tensionMedida = nil
         tipo = nil
         fase = .inactiva
     }
@@ -227,6 +269,9 @@ public final class SesionDiagnostico {
             let resultado = try await escaner.escanear()
             guard intento == este else { return }
             self.resultado = resultado
+            tipoResultado = tipo
+            fechaResultado = Date()
+            escaneosCompletados += 1
             // Un "no" vale para la lectura en la que se dijo: en la siguiente se vuelve a preguntar.
             // Un "sí" se mantiene hasta que el usuario lo cambie: es lo prudente.
             if testigoParpadea == false { testigoParpadea = nil }
@@ -235,6 +280,26 @@ public final class SesionDiagnostico {
             guard intento == este else { return }
             await terminarOperacion(con: FalloSesion(error))
         }
+    }
+
+    /// Escanea y devuelve la lectura nueva, o nil si falla. Para los informes, que no pueden usar una
+    /// lectura anterior, quizá de otro coche.
+    public func leerParaInforme() async -> LecturaParaInforme? {
+        let antes = escaneosCompletados
+        await escanear()
+        guard escaneosCompletados != antes, let resultado, let fechaResultado else { return nil }
+        return LecturaParaInforme(
+            resultado: resultado,
+            fecha: fechaResultado,
+            esDemostracion: tipoResultado == .demo,
+            tensionBateria: informacion?.tensionBateria,
+            conexion: numeroConexion
+        )
+    }
+
+    /// Falso si desde esa lectura se ha conectado otra vez: puede ser otro coche.
+    public func sigueValiendo(_ lectura: LecturaParaInforme) -> Bool {
+        lectura.conexion == numeroConexion
     }
 
     // MARK: - Datos en vivo
@@ -271,6 +336,7 @@ public final class SesionDiagnostico {
             case .success(let nueva):
                 fallosSeguidos = 0
                 lecturaEnVivo = nueva
+                numeroLecturas += 1
             case .failure(let error):
                 fallosSeguidos += 1
                 if error != .comunicacion || fallosSeguidos >= Self.fallosSeguidosEnVivo {
@@ -282,6 +348,66 @@ public final class SesionDiagnostico {
             guard intento == este else { return }
         }
         fase = .conectada
+    }
+
+    // MARK: - Batería
+
+    /// Lee la tensión una y otra vez durante `duracion`. Nil si no se ha podido leer ninguna vez.
+    ///
+    /// Al arrancar, algunos adaptadores dejan de contestar un momento por la caída de tensión: esos fallos
+    /// se saltan. Solo perder la conexión termina la medida.
+    public func medirBateria(durante duracion: Duration, cada pausa: Duration = .milliseconds(100)) async -> MedidaBateria? {
+        guard fase == .conectada, let escaner else { return nil }
+        let este = intento
+        fallo = nil
+        tensionMedida = nil
+        fase = .midiendo
+        var muestras: [Double] = []
+        let fin = ContinuousClock.now.advanced(by: duracion)
+        repeat {
+            // En una tarea aparte, como en los datos en vivo: no se corta una petición a medias.
+            let lectura = await Task { () async -> Result<Double?, ErrorEscaner> in
+                do throws(ErrorEscaner) {
+                    return .success(try await escaner.leerTension())
+                } catch {
+                    return .failure(error)
+                }
+            }.value
+            guard intento == este else { return nil }
+            switch lectura {
+            case .success(let tension):
+                if let tension {
+                    muestras.append(tension)
+                    tensionMedida = tension
+                }
+            case .failure(.desconectado):
+                await terminarOperacion(con: .desconectado)
+                return nil
+            case .failure:
+                break
+            }
+            try? await Task.sleep(for: pausa)
+            guard intento == este else { return nil }
+        } while !Task.isCancelled && ContinuousClock.now < fin
+
+        var revoluciones: Double?
+        do throws(ErrorEscaner) {
+            revoluciones = try await escaner.leerRevoluciones()
+        } catch {
+            // Es un dato de apoyo: sin él, la medida vale igual.
+        }
+        guard intento == este else { return nil }
+        fase = .conectada
+        guard let minima = muestras.min(), let maxima = muestras.max() else {
+            fallo = .comunicacion
+            return nil
+        }
+        return MedidaBateria(
+            minima: minima,
+            maxima: maxima,
+            media: muestras.reduce(0, +) / Double(muestras.count),
+            revoluciones: revoluciones
+        )
     }
 
     // MARK: - Borrado
@@ -303,10 +429,16 @@ public final class SesionDiagnostico {
         }
         guard intento == este else { return true }
         // La lectura anterior ya no vale: si la nueva falla, mejor ninguna que una con códigos borrados.
-        resultado = nil
+        olvidarResultado()
         fase = .conectada
         await escanear()
         return true
+    }
+
+    private func olvidarResultado() {
+        resultado = nil
+        tipoResultado = nil
+        fechaResultado = nil
     }
 
     /// Un fallo al hablar con el coche: cierra la sesión solo si ya no hay adaptador al otro lado.

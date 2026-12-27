@@ -52,6 +52,74 @@ struct SesionDiagnosticoTests {
         #expect(sesion.fallo == .sinContacto)
     }
 
+    @Test func laLecturaRecuerdaQueEraDeDemostracion() async {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: .gasolinaConP0420))
+        #expect(sesion.tipoResultado == nil)
+        await sesion.escanear()
+        await sesion.desconectar()
+        #expect(sesion.tipoResultado == .demo)
+        #expect(sesion.fechaResultado != nil)
+    }
+
+    @Test func leerParaInformeNoDevuelveUnaLecturaAnterior() async {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: canal)
+        #expect(await sesion.leerParaInforme()?.esDemostracion == true)
+        await canal.programar(.respuesta("?\r\r>"), para: "03")
+        await canal.programar(.respuesta("CAN ERROR\r\r>"), para: "03")
+        await canal.programar(.respuesta("CAN ERROR\r\r>"), para: "03")
+        await canal.programar(.respuesta("CAN ERROR\r\r>"), para: "03")
+        let repetida = await sesion.leerParaInforme()
+        #expect(repetida == nil)
+        #expect(sesion.resultado != nil)
+    }
+
+    @Test func alConectarOtraVezLaLecturaDeUnInformeDejaDeValer() async throws {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: .gasolinaConP0420))
+        let lectura = try #require(await sesion.leerParaInforme())
+        await sesion.desconectar()
+        #expect(sesion.sigueValiendo(lectura))
+        await sesion.conectar(canal: CanalSimulado(coche: .dieselConFAP))
+        #expect(!sesion.sigueValiendo(lectura))
+    }
+
+    @Test func mideLaBateria() async throws {
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: CanalSimulado(coche: CocheSimulado.gasolinaConP0420.conMotorParado()))
+        let medida = try #require(await sesion.medirBateria(durante: .milliseconds(50), cada: .milliseconds(5)))
+        #expect(medida.minima == 12.6)
+        #expect(medida.maxima == 12.6)
+        #expect(medida.revoluciones == 0)
+        #expect(sesion.fase == .conectada)
+        #expect(sesion.tensionMedida == 12.6)
+    }
+
+    @Test func alArrancarSeSaltanLosFallosPasajeros() async throws {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: canal)
+        await canal.programar(.tiempoAgotado, para: "ATRV")
+        await canal.programar(.respuesta("LV RESET\r\r>"), para: "ATRV")
+        let medida = try #require(await sesion.medirBateria(durante: .milliseconds(100), cada: .milliseconds(5)))
+        #expect(medida.minima == 12.6)
+        #expect(sesion.fase == .conectada)
+        #expect(sesion.fallo == nil)
+    }
+
+    @Test func perderElAdaptadorMidiendoCierraLaSesion() async {
+        let canal = CanalSimulado(coche: .gasolinaConP0420)
+        let sesion = SesionDiagnostico()
+        await sesion.conectar(canal: canal)
+        await canal.programar(.desconexion, para: "ATRV")
+        let medida = await sesion.medirBateria(durante: .milliseconds(50), cada: .milliseconds(5))
+        #expect(medida == nil)
+        #expect(sesion.fase == .inactiva)
+        #expect(sesion.fallo == .desconectado)
+    }
+
     @Test func escanearSinConexionNoHaceNada() async {
         let sesion = SesionDiagnostico()
         await sesion.escanear()

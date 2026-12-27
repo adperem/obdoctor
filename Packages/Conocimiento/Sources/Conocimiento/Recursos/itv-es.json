@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "fuente": {
+    "norma": "Real Decreto 920/2017, anexo I",
+    "consolidado": "2024-09-18",
+    "documento": "BOE-A-2017-12841"
+  },
+  "puntos": [
+    {"id": "testigo_airbag", "grupo": "testigos", "pregunta": "Con el motor en marcha, ¿el testigo del airbag está apagado?", "defecto": "El testigo del airbag indica un fallo.", "gravedad": "grave", "apartado": "7.1.6 a"},
+    {"id": "testigo_abs", "grupo": "testigos", "pregunta": "Con el motor en marcha, ¿el testigo del ABS está apagado?", "defecto": "El testigo del ABS indica un fallo.", "gravedad": "grave", "apartado": "1.6 b"},
+    {"id": "testigo_esc", "grupo": "testigos", "pregunta": "Con el motor en marcha, ¿el testigo del control de estabilidad (ESP o ESC) está apagado?", "defecto": "El testigo del control de estabilidad indica un fallo.", "gravedad": "grave", "apartado": "7.12 e"},
+    {"id": "testigo_direccion", "grupo": "testigos", "pregunta": "Con el motor en marcha, ¿el testigo de la dirección asistida está apagado?", "defecto": "El testigo de la dirección asistida indica un fallo.", "gravedad": "grave", "apartado": "2.6 a"},
+
+    {"id": "luces_cruce", "grupo": "luces", "pregunta": "¿Funcionan las luces de cruce y de carretera en los dos lados?", "defecto": "Un faro no funciona.", "gravedad": "grave", "apartado": "4.1.1 a"},
+    {"id": "luces_posicion", "grupo": "luces", "pregunta": "¿Funcionan las luces de posición delanteras y traseras?", "defecto": "Una luz de posición no funciona.", "gravedad": "grave", "apartado": "4.2.1 a"},
+    {"id": "luces_freno", "grupo": "luces", "pregunta": "¿Se encienden todas las luces de freno?", "defecto": "Una luz de freno no funciona. Si no funciona ninguna, es muy grave.", "gravedad": "grave", "apartado": "4.3.1 a"},
+    {"id": "luces_intermitentes", "grupo": "luces", "pregunta": "¿Funcionan todos los intermitentes y las luces de emergencia?", "defecto": "Un intermitente no funciona.", "gravedad": "grave", "apartado": "4.4.1 a"},
+
+    {"id": "parabrisas", "grupo": "visibilidad", "pregunta": "¿El parabrisas está sin grietas en la zona que barren los limpiaparabrisas?", "defecto": "Parabrisas dañado dentro de la zona de barrido.", "gravedad": "grave", "apartado": "3.2 c"},
+    {"id": "limpiaparabrisas", "grupo": "visibilidad", "pregunta": "¿Funcionan los limpiaparabrisas?", "defecto": "El limpiaparabrisas no funciona.", "gravedad": "grave", "apartado": "3.4 a"},
+    {"id": "escobillas", "grupo": "visibilidad", "pregunta": "¿Las gomas de las escobillas están enteras y limpian bien?", "defecto": "Escobillas en mal estado. Si faltan o están claramente rotas, es grave.", "gravedad": "leve", "apartado": "3.4 b"},
+    {"id": "lavaparabrisas", "grupo": "visibilidad", "pregunta": "¿Sale agua del lavaparabrisas y cae sobre el cristal?", "defecto": "El lavaparabrisas no funciona.", "gravedad": "grave", "apartado": "3.5"},
+    {"id": "retrovisores", "grupo": "visibilidad", "pregunta": "¿Los retrovisores están enteros y bien sujetos?", "defecto": "Un retrovisor falta, está suelto o muy dañado.", "gravedad": "grave", "apartado": "3.3 b"},
+
+    {"id": "neumaticos_dibujo", "grupo": "neumaticos", "pregunta": "¿Todos los neumáticos tienen dibujo por encima del testigo de desgaste?", "defecto": "Neumático gastado: se ve el indicador de desgaste.", "gravedad": "grave", "apartado": "5.2.3 e"},
+    {"id": "neumaticos_danos", "grupo": "neumaticos", "pregunta": "¿Los neumáticos están sin cortes, bultos ni cables a la vista?", "defecto": "Neumático con un daño o corte grave.", "gravedad": "grave", "apartado": "5.2.3 d"},
+    {"id": "neumaticos_iguales", "grupo": "neumaticos", "pregunta": "¿Los dos neumáticos de cada eje son de la misma medida y del mismo tipo?", "defecto": "Neumáticos distintos en el mismo eje.", "gravedad": "grave", "apartado": "5.2.3 b"},
+    {"id": "neumaticos_presion", "grupo": "neumaticos", "pregunta": "¿Están inflados y sin testigo de presión encendido?", "defecto": "Neumático claramente desinflado o control de presión que falla.", "gravedad": "leve", "apartado": "5.2.3 h"},
+
+    {"id": "cinturones", "grupo": "interior", "pregunta": "¿Todos los cinturones están enteros, abrochan y se recogen?", "defecto": "Cinturón, hebilla o retractor en mal estado.", "gravedad": "grave", "apartado": "7.1.2"},
+    {"id": "claxon", "grupo": "interior", "pregunta": "¿Suena el claxon?", "defecto": "El claxon no funciona.", "gravedad": "grave", "apartado": "7.7 a"},
+    {"id": "freno_estacionamiento", "grupo": "interior", "pregunta": "¿El freno de mano sujeta el coche en una cuesta?", "defecto": "El freno de estacionamiento no sujeta.", "gravedad": "grave", "apartado": "1.4.1"},
+
+    {"id": "matriculas", "grupo": "exterior", "pregunta": "¿Las matrículas se leen bien y están bien sujetas?", "defecto": "Matrícula ilegible, mal sujeta u oculta.", "gravedad": "grave", "apartado": "0.1"},
+    {"id": "fugas", "grupo": "exterior", "pregunta": "¿El suelo queda seco donde aparcas, sin goteos que no sean agua?", "defecto": "Fuga de líquidos.", "gravedad": "grave", "apartado": "8.4.1"},
+    {"id": "escape", "grupo": "exterior", "pregunta": "¿El escape está bien sujeto y sin ruidos ni fugas?", "defecto": "Escape mal sujeto o con fugas.", "gravedad": "grave", "apartado": "6.1.2 a"}
+  ]
+}

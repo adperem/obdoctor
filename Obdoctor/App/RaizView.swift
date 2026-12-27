@@ -1,12 +1,15 @@
 import ObdTransporte
 import SwiftUI
 
-/// Pantalla principal "Mi coche": un acceso por cada momento del producto.
-/// "Testigo encendido" ya conecta y lee el coche; ITV y compraventa llegan en sus hitos.
+/// Pantalla principal "Mi coche": el coche activo y un acceso por cada momento del producto.
 struct RaizView: View {
+    @Environment(GarajeModelo.self) private var modelo
+    @State private var anadiendo = false
+
     var body: some View {
         NavigationStack {
             List {
+                seccionCoche
                 Section {
                     ForEach(Momento.allCases) { momento in
                         NavigationLink(value: momento) {
@@ -22,32 +25,76 @@ struct RaizView: View {
                     } label: {
                         Label("Buscar un código", systemImage: "magnifyingglass")
                     }
-                } footer: {
-                    Text("Si te han dado un código en el taller o lo has visto en otro lector.")
-                }
-                Section("Coche activo") {
-                    Text("Todavía no has añadido ningún coche.")
-                        .foregroundStyle(.secondary)
-                }
-                Section {
-                    NavigationLink {
-                        LicenciasView()
-                    } label: {
-                        Label("Licencias", systemImage: "doc.text")
+                    SoloPro(titulo: "Probar la batería con Pro") {
+                        NavigationLink {
+                            BateriaView()
+                        } label: {
+                            Label("Probar la batería", systemImage: "minus.plus.batteryblock")
+                        }
                     }
+                } footer: {
+                    Text("El buscador sirve si te han dado un código en el taller o lo has visto en otro lector.")
                 }
             }
             .navigationTitle("Mi coche")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        AjustesView()
+                    } label: {
+                        Label("Ajustes", systemImage: "gearshape")
+                    }
+                }
+            }
             .navigationDestination(for: Momento.self) { momento in
                 switch momento {
-                case .testigo:
-                    ConexionView()
-                case .itv, .compraventa:
-                    PendienteView(titulo: momento.titulo, mensaje: momento.pendiente)
+                case .testigo: ConexionView()
+                case .itv: PreITVView()
+                case .compraventa: CompraventaView()
                 }
+            }
+            .sheet(isPresented: $anadiendo) {
+                CocheEditorView(coche: nil)
             }
         }
         .avisoFalloSesion()
+        .avisoGaraje()
+    }
+
+    @ViewBuilder
+    private var seccionCoche: some View {
+        if let coche = modelo.garaje.activo {
+            Section {
+                NavigationLink {
+                    CocheView(id: coche.id)
+                } label: {
+                    FilaCoche(coche: coche)
+                }
+                if let ultima = coche.escaneos.first {
+                    NavigationLink {
+                        EscaneoGuardadoView(coche: coche, escaneo: ultima)
+                    } label: {
+                        LabeledContent("Última lectura") {
+                            Text(verbatim: ultima.fecha.formatted(date: .abbreviated, time: .omitted))
+                        }
+                    }
+                }
+                NavigationLink("Todos mis coches") {
+                    GarajeView()
+                }
+            }
+        } else {
+            Section {
+                Button("Añadir mi coche", systemImage: "plus") { anadiendo = true }
+                NavigationLink {
+                    FichaView(codigo: "P0420")
+                } label: {
+                    Label("Ver un ejemplo", systemImage: "eye")
+                }
+            } footer: {
+                Text("Con tu coche guardado tienes la fecha de la ITV y el historial de lecturas.")
+            }
+        }
     }
 }
 
@@ -74,32 +121,11 @@ enum Momento: String, CaseIterable, Identifiable, Hashable {
         case .compraventa: "car.2"
         }
     }
-
-    var pendiente: LocalizedStringKey {
-        switch self {
-        case .testigo: "Aquí leerás los códigos de avería y sabrás si puedes seguir conduciendo."
-        case .itv: "Aquí comprobarás lo que la ITV mira por OBD antes de ir."
-        case .compraventa: "Aquí harás el informe del coche en 3 minutos, delante del vendedor."
-        }
-    }
-}
-
-private struct PendienteView: View {
-    let titulo: LocalizedStringKey
-    let mensaje: LocalizedStringKey
-
-    var body: some View {
-        ContentUnavailableView {
-            Label(titulo, systemImage: "hammer")
-        } description: {
-            Text(mensaje)
-        }
-        .navigationTitle(titulo)
-        .navigationBarTitleDisplayMode(.inline)
-    }
 }
 
 #Preview {
     RaizView()
         .environment(SesionDiagnostico())
+        .environment(GarajeModelo())
+        .environment(Tienda())
 }

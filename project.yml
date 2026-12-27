@@ -14,7 +14,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     SWIFT_TREAT_WARNINGS_AS_ERRORS: NO # se activará cuando el esqueleto compile limpio en CI
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.9.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
@@ -29,6 +29,10 @@ packages:
     path: Packages/ObdTransporte
   Conocimiento:
     path: Packages/Conocimiento
+  Garaje:
+    path: Packages/Garaje
+  Informes:
+    path: Packages/Informes
 
 targets:
   Obdoctor:
@@ -46,6 +50,8 @@ targets:
         product: SimuladorELM
       - package: ObdTransporte
       - package: Conocimiento
+      - package: Garaje
+      - package: Informes
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adperem.obdoctor
@@ -53,6 +59,7 @@ targets:
         INFOPLIST_FILE: Obdoctor/Resources/Info.plist
         CODE_SIGN_ENTITLEMENTS: Obdoctor/Resources/Obdoctor.entitlements
         GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
   ObdoctorTests:
     type: bundle.unit-test

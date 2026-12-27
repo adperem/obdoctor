@@ -20,6 +20,9 @@ struct LicenciasView: View {
             } footer: {
                 Text("Los títulos en inglés salen de estos datos. Las fichas y las traducciones al español son de Obdoctor.")
             }
+            Section("Reglas de la ITV") {
+                Text("Real Decreto 920/2017, texto consolidado del Boletín Oficial del Estado.")
+            }
             Section("Código de terceros") {
                 Text("La app no incluye código de terceros.")
             }

@@ -82,6 +82,18 @@ struct FichaView: View {
                 Text(ficha.paraElTaller)
                     .textSelection(.enabled)
             }
+            // Solo sobre fichas revisadas: el asistente no puede apoyarse en un borrador.
+            if let veredicto = explicacion.veredicto {
+                Section {
+                    SoloPro(titulo: "Preguntar sobre esta avería con Pro") {
+                        NavigationLink {
+                            AsistenteView(ficha: ficha, veredicto: veredicto)
+                        } label: {
+                            Label("Preguntar sobre esta avería", systemImage: "bubble.left.and.text.bubble.right")
+                        }
+                    }
+                }
+            }
         } else {
             Section {
                 switch explicacion.nivel {

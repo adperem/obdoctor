@@ -12,7 +12,7 @@ El contexto del proyecto (estado, sesiones, ADR y diseño) vive en el vault pers
 - **Logs:** solo `Logger` (os) y cualquier valor dinámico con `privacy: .private`. Prohibidos `print`, `NSLog`, `debugPrint`, `dump` y `privacy: .public`. El VIN es un dato personal: nunca en logs.
 - **Lo que devuelve el adaptador es entrada no confiable.** Se valida longitud, formato y rango antes de interpretarlo; una respuesta rara da error, nunca un cuelgue.
 - **Cada regla de ITV lleva la versión del manual del que sale.** La app informa, no certifica.
-- Toda dependencia nueva se propone antes y se añade a `docs/dependencias-permitidas.json` con versión y revisión exactas. CI falla si aparece una que no está. Prevista solo GRDB.
+- Toda dependencia nueva se propone antes y se añade a `docs/dependencias-permitidas.json` con versión y revisión exactas. CI falla si aparece una que no está. En la v1 no hay ninguna (ADR-0030).
 
 ## Decisiones de arquitectura
 Los ADR completos están en el vault (`proyectos/obdoctor/decisiones/`, desde la adr-0018). Resumen:
@@ -23,8 +23,9 @@ Los ADR completos están en el vault (`proyectos/obdoctor/decisiones/`, desde la
 - **Paquetes SwiftPM**, con la lógica probada con `swift test` sin simulador:
   - `ObdNucleo`: protocolo ELM327, PID según SAE J1979, códigos de avería, lista blanca de comandos y `Escaner`, que habla con el adaptador a través del protocolo `CanalELM`. El canal solo acepta un `ComandoAutorizado`, que solo crea `ListaBlanca.autorizar`. El mismo paquete trae `SimuladorELM`: un ELM327 con coches de prueba y `CanalSimulado`, para los tests y el coche de demostración.
   - `ObdTransporte`: `CanalSerie` (un `CanalELM` sobre cualquier `EnlaceSerie`: una sola petición en vuelo, respuesta acumulada hasta `>` con límite y tiempo máximo propio) y `CentralBLE` (Core Bluetooth en el hilo principal, perfil cerrado de adaptadores en `PerfilBLE`, restauración de estado). `ConectorWiFi` (TCP con Network solo en `EnlaceWiFi.swift`, a una `DireccionAdaptador` que solo admite IPv4 privadas, y solo en primer plano). El modo demo usa `CanalSimulado` de `SimuladorELM`. `SesionDiagnostico` (`@Observable`, hilo principal) es lo que ven las vistas: fases de búsqueda, conexión, escaneo, borrado y datos en vivo, y los errores ya traducidos a `FalloSesion`. Core Bluetooth solo se prueba con un adaptador real; el resto, con `swift test`.
-  - `Conocimiento`: `BaseConocimiento` con los códigos de OBDex (`Recursos/obdex.json`, generado por `scripts/importar_obdex.py` desde el commit fijado; no se edita a mano) y las fichas propias en español (`Recursos/fichas-es.json`). Una ficha solo da gravedad y "¿puedo conducir?" si tiene `revision` con quién y cuándo y su huella de origen coincide con OBDex. `VeredictoGeneral` da la respuesta para el coche entero: manda la ficha más estricta, con un código sin ficha revisada nunca dice que se puede conducir, y con fallos de encendido y el testigo parpadeando (lo dice el usuario) hay que parar. Los códigos sin ficha llevan un título en español generado (`Recursos/titulos-es.json`, no se edita a mano), sin revisar: la app lo marca siempre como traducción automática y nunca le pone veredicto. Más adelante, las reglas de la ITV.
-  - `Informes`: PDF.
+  - `Conocimiento`: `BaseConocimiento` con los códigos de OBDex (`Recursos/obdex.json`, generado por `scripts/importar_obdex.py` desde el commit fijado; no se edita a mano) y las fichas propias en español (`Recursos/fichas-es.json`). Una ficha solo da gravedad y "¿puedo conducir?" si tiene `revision` con quién y cuándo y su huella de origen coincide con OBDex. `VeredictoGeneral` da la respuesta para el coche entero: manda la ficha más estricta, con un código sin ficha revisada nunca dice que se puede conducir, y con fallos de encendido y el testigo parpadeando (lo dice el usuario) hay que parar. Los códigos sin ficha llevan un título en español generado (`Recursos/titulos-es.json`, no se edita a mano), sin revisar: la app lo marca siempre como traducción automática y nunca le pone veredicto. También las reglas de la ITV (`Recursos/itv-es.json`, con norma y apartado), el calendario de inspecciones y la valoración de la batería.
+  - `Garaje`: coches, historial, recordatorios, plan de avisos y su archivo JSON con protección de datos (ADR-0030).
+  - `Informes`: las señales del informe de compraventa. El PDF lo dibuja la app.
 - **Simulador propio de ELM327** en Swift para los tests y el coche de demostración. ELM327-emulator no sirve: es CC BY-NC-SA.
 - **Proyecto Xcode generado con XcodeGen** desde `project.yml`. El `.xcodeproj` no se versiona. No hay Mac: todo se compila y se prueba en GitHub Actions.
 
@@ -37,6 +38,8 @@ No se puede compilar en este PC (Windows). Lo que sí corre aquí (Python 3.10 o
 - `python -I scripts/importar_obdex.py <clon de OBDex en el commit fijado>`: solo al subir de commit; revisar el diff.
 - `python -I scripts/capturar_coche.py capturar --coche "<marca, modelo, motor y año>" --adaptador "<modelo>"`: lee un coche real por Wi-Fi, solo lectura, y guarda la captura en `capturas/` con el VIN sustituido. Si no puede asegurarlo, la deja en `capturas/brutas/`. `verificar` repasa las versionadas y `anonimizar` reintenta una bruta. Sus tests: `scripts/probar_capturar_coche.py`.
 - `python -I scripts/documento_revision.py`: documento para que alguien de taller revise las fichas, en `salida/` (no se versiona). Se regenera al cambiar fichas.
+
+Para instalarla en un iPhone sin cuenta de desarrollador, CI publica un `.ipa` sin firmar con todo Pro incluido (condición `PRO_INCLUIDO`, ADR-0031): ver `docs/instalar.md`.
 
 En CI (`.github/workflows/ci.yml`): un trabajo en Ubuntu con las comprobaciones y los tests del script de captura, y otro en la imagen `macos-26-intel` (temporal, porque no había máquinas arm64; antes de publicar hay que volver a arm64 y probar también con `xcode-27`) con:
 - XcodeGen 2.49.0 descargado con su SHA-256 comprobado y `xcodegen generate`.

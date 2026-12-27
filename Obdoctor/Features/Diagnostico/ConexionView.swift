@@ -12,17 +12,14 @@ struct ConexionView: View {
 
     var body: some View {
         List {
-            switch sesion.fase {
-            case .inactiva, .buscando:
-                seccionConectar
-            case .conectando:
-                seccionConectando
-            case .conectada, .escaneando, .borrando, .enVivo:
-                seccionConectada
+            SeccionesConexion()
+            if sesion.estaConectada {
+                seccionAcciones
             }
             if let resultado = sesion.resultado {
                 SeccionVeredicto(resultado: resultado)
                 ResumenEscaneoSection(resultado: resultado)
+                SeccionGuardarEnGaraje(resultado: resultado)
             }
         }
         .navigationTitle("Testigo encendido")
@@ -36,75 +33,10 @@ struct ConexionView: View {
         }
     }
 
-    private var seccionConectar: some View {
-        Group {
-            Section {
-                Label("Enchufa el adaptador en el conector OBD-II, debajo del volante, y pon el contacto.", systemImage: "powerplug")
-                    .padding(.vertical, 4)
-            }
-            Section("Conectar") {
-                NavigationLink {
-                    BusquedaBluetoothView()
-                } label: {
-                    Label("Adaptador Bluetooth", systemImage: "antenna.radiowaves.left.and.right")
-                }
-                NavigationLink {
-                    WiFiView()
-                } label: {
-                    Label("Adaptador Wi-Fi", systemImage: "wifi")
-                }
-            }
-            Section {
-                Menu {
-                    ForEach(CocheDemostracion.allCases) { coche in
-                        Button(coche.nombre) {
-                            Task { await sesion.conectar(canal: CanalSimulado(coche: coche.coche)) }
-                        }
-                    }
-                } label: {
-                    Label("Probar sin adaptador", systemImage: "car")
-                }
-            } footer: {
-                Text("Un coche simulado, para ver cómo funciona la app antes de comprar un adaptador.")
-            }
-        }
-    }
-
-    private var seccionConectando: some View {
+    private var seccionAcciones: some View {
         Section {
-            HStack(spacing: 12) {
-                ProgressView()
-                Text("Conectando con el adaptador…")
-            }
-            .accessibilityElement(children: .combine)
-            Button("Cancelar", role: .cancel) {
-                Task { await sesion.desconectar() }
-            }
-        } footer: {
-            Text("La primera vez puede tardar unos segundos mientras busca el protocolo del coche.")
-        }
-    }
-
-    private var seccionConectada: some View {
-        Section {
-            if let tipo = sesion.tipo {
-                LabeledContent("Conexión") { Text(tipo.nombre) }
-            }
-            if let informacion = sesion.informacion {
-                LabeledContent("Adaptador") { Text(verbatim: informacion.version) }
-                LabeledContent("Protocolo") { Text(informacion.protocolo.nombre) }
-                if let tension = informacion.tensionBateria {
-                    LabeledContent("Batería") {
-                        Text("\(tension, format: .number.precision(.fractionLength(1))) V")
-                    }
-                }
-            }
             if sesion.estaHablandoConElCoche {
-                HStack(spacing: 12) {
-                    ProgressView()
-                    Text(sesion.fase == .borrando ? "Borrando los códigos…" : "Leyendo el coche…")
-                }
-                .accessibilityElement(children: .combine)
+                FilaEnCurso(texto: sesion.fase == .borrando ? "Borrando los códigos…" : "Leyendo el coche…")
             } else {
                 Button {
                     Task { await sesion.escanear() }
@@ -125,12 +57,6 @@ struct ConexionView: View {
                     }
                 }
             }
-            Button("Desconectar", role: .destructive) {
-                Task { await sesion.desconectar() }
-            }
-            .disabled(sesion.estaHablandoConElCoche)
-        } header: {
-            Text("Conectado")
         }
     }
 }
